@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "Group-Resturant-Decider",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
