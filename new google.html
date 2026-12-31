@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CraveConsensus">
+    <title>CraveConsensus — Group Restaurant Decider</title>
+    <style>
+        /* Reset & iOS System Base */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+            --text: #1C1C1E;
+            --muted: #6E6E73;
+            --subtle: #8E8E93;
+            --border: #E5E5EA;
+            --blue: #007AFF;
+            --coral: #FF5A36;
+            --green: #34C759;
+            --orange: #FF9500;
+            --red: #FF3B30;
+            --purple: #AF52DE;
+            --radius: 16px;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --header-bg: rgba(242, 242, 247, 0.92);
+            --seg-bg: rgba(118, 118, 128, 0.12);
+            --seg-active: #FFFFFF;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #000000;
+                --card: #1C1C1E;
+                --text: #FFFFFF;
+                --muted: #AEAEB2;
+                --subtle: #8E8E93;
+                --border: #2C2C2E;
+                --header-bg: rgba(28, 28, 30, 0.88);
+                --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+                --seg-bg: rgba(118, 118, 128, 0.24);
+                --seg-active: #3A3A3C;
+            }
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            width: 100%;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        button, input, textarea, select {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        /* App Shell */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Sticky iOS Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--header-bg);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            padding: max(env(safe-area-inset-top), 12px) 14px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--subtle);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-size: 15px;
+            font-weight: 600;
+            padding: 6px 4px;
+            cursor: pointer;
+            min-width: 58px;
+            text-align: left;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .nav-btn.right {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-btn.hidden {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Segmented Control */
+        .segmented {
+            display: flex;
+            background: var(--seg-bg);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--seg-active);
+            color: var(--text);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Main Scroll Area */
+        .main-content {
+            flex: 1;
+            padding: 14px 14px max(env(safe-area-inset-bottom), 106px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Cards & Sections */
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--subtle);
+            margin: 0 4px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-flush {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .wrap { flex-wrap: wrap; }
+
+        /* Inputs */
+        .input {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .input:focus {
+            border-color: var(--blue);
+            background: var(--card);
+        }
+
+        .code-input {
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-weight: 800;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* API Key Box */
+        .api-key-box {
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            opacity: 0.88;
+        }
+
+        .btn:disabled {
+            background: #8E8E93 !important;
+            color: #FFFFFF !important;
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary { background: var(--blue); color: #FFFFFF; }
+        .btn-coral { background: var(--coral); color: #FFFFFF; }
+        .btn-green { background: var(--green); color: #FFFFFF; }
+        .btn-purple { background: var(--purple); color: #FFFFFF; }
+        .btn-soft { background: rgba(0, 122, 255, 0.14); color: var(--blue); }
+        .btn-neutral { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+        .btn-full { width: 100%; }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .text-btn.danger { color: var(--red); }
+
+        /* Room Code Hero */
+        .room-hero {
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            color: #FFFFFF;
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.28);
+        }
+
+        .room-code-display {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 0.25em;
+            margin: 6px 0 12px;
+            padding-left: 0.25em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Pills & Chips */
+        .chip-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .chip-scroll::-webkit-scrollbar { display: none; }
+
+        .pill {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .pill.active {
+            background: var(--blue);
+            color: #FFFFFF;
+            border-color: var(--blue);
+        }
+
+        .pill.active-dark {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+
+        .pill-preset {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        /* List Items */
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+        }
+
+        .list-item:last-child { border-bottom: none; }
+
+        .list-item-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-emoji { font-size: 22px; flex-shrink: 0; }
+        .item-text { flex: 1; min-width: 0; }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-meta {
+            font-size: 12px;
+            color: var(--subtle);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .badge-blue { background: rgba(0,122,255,0.14); color: var(--blue); }
+        .badge-green { background: rgba(52,199,89,0.16); color: #1F8A3B; }
+        .badge-orange { background: rgba(255,149,0,0.18); color: #B86B00; }
+        .badge-red { background: rgba(255,59,48,0.15); color: #C92A21; }
+        .badge-gray { background: rgba(142,142,147,0.18); color: var(--muted); }
+        .badge-purple { background: rgba(175,82,222,0.16); color: var(--purple); }
+
+        @media (prefers-color-scheme: dark) {
+            .badge-green { color: #5CE07B; }
+            .badge-orange { color: #FFB340; }
+            .badge-red { color: #FF6961; }
+        }
+
+        /* Nearby Scroll List */
+        .nearby-list {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+        .nearby-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            cursor: pointer;
+        }
+
+        .nearby-item:last-child { border-bottom: none; }
+
+        .nearby-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--blue);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        /* Notice Banner */
+        .notice {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .notice-warn {
+            background: rgba(255, 149, 0, 0.14);
+            color: #8A4F00;
+            border: 1px solid rgba(255, 149, 0, 0.25);
+        }
+
+        .notice-info {
+            background: rgba(0, 122, 255, 0.12);
+            color: var(--blue);
+            border: 1px solid rgba(0, 122, 255, 0.22);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .notice-warn { color: #FFB340; }
+        }
+
+        /* Switch Toggle */
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 30px;
+            border-radius: 999px;
+            border: none;
+            background: var(--border);
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 2px;
+            transition: background 0.2s ease;
+        }
+
+        .switch.on { background: var(--green); }
+
+        .switch-knob {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            display: block;
+        }
+
+        .switch.on .switch-knob { transform: translateX(20px); }
+
+        /* Voter Pills */
+        .voter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 10px 6px 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .voter-remove {
+            background: rgba(142,142,147,0.2);
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            line-height: 1;
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Handoff Screen */
+        .handoff-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 32px 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .avatar-circle {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: rgba(0, 122, 255, 0.14);
+            color: var(--blue);
+            font-size: 32px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Voting Card */
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--blue);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .vote-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 28px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 245px;
+        }
+
+        .vote-emoji-box {
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+        }
+
+        .vote-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .vote-btn {
+            border-radius: 18px;
+            border: 2px solid var(--border);
+            padding: 14px 8px;
+            background: var(--card);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+        }
+
+        .vote-btn:active { transform: scale(0.95); }
+        .vote-btn.veto { color: var(--red); }
+        .vote-btn.veto.selected { background: rgba(255,59,48,0.12); border-color: var(--red); }
+        .vote-btn.yes { color: #1F8A3B; }
+        .vote-btn.yes.selected { background: rgba(52,199,89,0.14); border-color: var(--green); }
+        .vote-btn.must { color: #B86B00; }
+        .vote-btn.must.selected { background: rgba(255,149,0,0.16); border-color: var(--orange); }
+        .vote-btn-icon { font-size: 22px; line-height: 1; }
+
+        /* Sticky Bottom Bar */
+        .sticky-footer {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--header-bg);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            padding: 12px 14px max(env(safe-area-inset-bottom), 16px);
+            z-index: 25;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Wheel Container */
+        .wheel-wrap {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 6px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 11px solid transparent;
+            border-right: 11px solid transparent;
+            border-top: 18px solid var(--red);
+            z-index: 5;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        .wheel-spin-btn {
+            position: absolute;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 4px solid var(--bg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            color: #1C1C1E;
+            cursor: pointer;
+            z-index: 4;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(0, 122, 255, 0.25);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -90px);
+            background: rgba(28, 28, 30, 0.94);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.2s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.48);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-body { padding: 18px; }
+
+        .modal-actions {
+            display: flex;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal-actions button {
+            flex: 1;
+            border: none;
+            background: var(--card);
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-actions button + button {
+            border-left: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div class="app-shell">
+        <header class="header">
+            <div class="header-top">
+                <button id="btn-back" type="button" class="nav-btn hidden">‹ Back</button>
+                <div class="header-title-wrap">
+                    <h1 class="header-title">CraveConsensus</h1>
+                    <span id="header-subtitle" class="header-subtitle">Minot, ND · Group Decider</span>
+                </div>
+                <button id="btn-reset" type="button" class="nav-btn right">Reset</button>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Play Mode">
+                <button id="mode-local" type="button" class="seg-btn active" role="tab" aria-selected="true">Pass-the-Phone</button>
+                <button id="mode-live" type="button" class="seg-btn" role="tab" aria-selected="false">Live Group Room</button>
+            </div>
+        </header>
+
+        <main id="app" class="main-content">
+            <div class="card" style="text-align:center; padding:28px;">
+                <div style="font-size:32px; margin-bottom:8px;">🍽️</div>
+                <div style="font-weight:700;">Loading CraveConsensus…</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Paste List Modal -->
+    <div id="paste-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-body">
+                <h3 style="margin:0 0 6px; font-size:17px; font-weight:800;">Paste Restaurant List</h3>
+                <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">One restaurant name per line:</p>
+                <textarea id="paste-textarea" class="input" rows="5" placeholder="The Starving Rooster&#10;Mi Mexico&#10;Panera Bread&#10;Baan Rao Thai"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="paste-cancel" style="color:var(--subtle);">Cancel</button>
+                <button type="button" id="paste-confirm" style="color:var(--blue);">Add All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-blocking Firebase Module Loader (Isolated so Pass-the-Phone never breaks) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        try {
+            const appId = typeof __app_id !== "undefined" ? __app_id : "craveconsensus-default";
+            const rawCfg = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+            if (!rawCfg) {
+                window.__ccCloudStatus = "unconfigured";
+                if (typeof window.__ccOnCloudReady === "function") window.__ccOnCloudReady(false);
+            } else {
+                const firebaseConfig = typeof rawCfg === "string" ? JSON.parse(rawCfg) : rawCfg;
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const auth = getAuth(app);
+
+                const initAuth = async () => {
+                    try {
+                        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (err) {
+                        console.warn("Auth fallback:", err);
+                    }
+                    const user = auth.currentUser;
+                    if (!user) {
+                        window.__ccCloudStatus = "offline";
+                        if (typeof window.__ccOnCloudReady === "function") window.__ccOnCloudReady(false);
+                        return;
+                    }
+                    window.__ccFB = {
+                        appId: appId,
+                        db: db,
+                        auth: auth,
+                        uid: user.uid,
+                        doc: doc,
+                        getDoc: getDoc,
+                        setDoc: setDoc,
+                        updateDoc: updateDoc,
+                        onSnapshot: onSnapshot,
+                        collection: collection
+                    };
+                    window.__ccCloudStatus = "ready";
+                    if (typeof window.__ccOnCloudReady === "function") window.__ccOnCloudReady(true);
+                };
+                initAuth();
+            }
+        } catch (e) {
+            console.warn("Live room init skipped:", e);
+            window.__ccCloudStatus = "offline";
+            if (typeof window.__ccOnCloudReady === "function") window.__ccOnCloudReady(false);
+        }
+    </script>
+
+    <!-- Core App Logic (Zero-dependency, guaranteed boot) -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        "use strict";
+
+        // ==========================================
+        // 1. CONSTANTS & 18 REAL MINOT, ND SPOTS
+        // ==========================================
+        const RADII = [1, 3, 5, 10, 25];
+        const HOURS_FILTERS = ["All", "Open now", "Open 2+ hrs"];
+        const CHECK_TIME_OFFSETS = [
+            { label: "Now", hours: 0 },
+            { label: "+1 hr", hours: 1 },
+            { label: "+2 hrs", hours: 2 }
+        ];
+        const CUISINE_FILTERS = [
+            "All",
+            "Thai",
+            "Mexican",
+            "Burgers",
+            "Pizza",
+            "Subs/Sandwiches",
+            "Pasta/Noodles",
+            "Coffee/Bakery"
+        ];
+
+        const QUICK_PRESETS = [
+            { name: "The Starving Rooster", cuisine: "Pizza", emoji: "🍕" },
+            { name: "Baan Rao Thai Restaurant", cuisine: "Thai", emoji: "🍜" },
+            { name: "Mi Mexico", cuisine: "Mexican", emoji: "🌮" },
+            { name: "Panera Bread", cuisine: "Subs/Sandwiches", emoji: "🥪" },
+            { name: "Whiskey Nine", cuisine: "Burgers", emoji: "🍔" },
+            { name: "Prairie Sky Bread", cuisine: "Coffee/Bakery", emoji: "☕" }
+        ];
+
+        const MINOT_SPOTS = [
+            { id: "mn1", name: "The Starving Rooster", cuisine: "Pizza", distanceMi: 0.3, rating: 4.7, emoji: "🍕", openingHours: "Tu-Sa 11:00-22:00; Su 11:00-20:00" },
+            { id: "mn2", name: "Ebeneezer's Eatery & Irish Pub", cuisine: "Burgers", distanceMi: 0.3, rating: 4.5, emoji: "🍔", openingHours: "Mo-Su 11:00-01:00" },
+            { id: "mn3", name: "Ironhorse Kitchen + Bar", cuisine: "Casual Dining", distanceMi: 0.4, rating: 4.6, emoji: "🍽️", openingHours: "Mo-Th 11:00-22:00; Fr-Sa 11:00-23:00; Su 10:00-21:00" },
+            { id: "mn4", name: "Whiskey Nine", cuisine: "Burgers", distanceMi: 0.4, rating: 4.6, emoji: "🍔", openingHours: "Tu-Sa 11:00-23:00; Su 11:00-21:00" },
+            { id: "mn5", name: "Charlie's Main Street Cafe", cuisine: "Coffee/Bakery", distanceMi: 0.2, rating: 4.7, emoji: "☕", openingHours: "Mo-Sa 06:00-14:00; Su 07:00-13:00" },
+            { id: "mn6", name: "10 North Main Smokehouse Bar & Grill", cuisine: "BBQ/Grill", distanceMi: 0.2, rating: 4.5, emoji: "🥩", openingHours: "Mo-Sa 11:00-22:00" },
+            { id: "mn7", name: "Baan Rao Thai Restaurant", cuisine: "Thai", distanceMi: 0.5, rating: 4.7, emoji: "🍜", openingHours: "Tu-Su 11:00-21:00" },
+            { id: "mn8", name: "Mi Mexico", cuisine: "Mexican", distanceMi: 2.1, rating: 4.6, emoji: "🌮", openingHours: "Mo-Su 11:00-22:00" },
+            { id: "mn9", name: "Casa Jalisco", cuisine: "Mexican", distanceMi: 2.4, rating: 4.5, emoji: "🌮", openingHours: "Mo-Su 11:00-21:30" },
+            { id: "mn10", name: "Jamaican Vybz Kitchen", cuisine: "Caribbean", distanceMi: 1.4, rating: 4.8, emoji: "🍗", openingHours: "Tu-Sa 11:30-20:00" },
+            { id: "mn11", name: "Sakura Japanese Steakhouse", cuisine: "Pasta/Noodles", distanceMi: 2.3, rating: 4.5, emoji: "🍣", openingHours: "Mo-Th 11:00-21:30; Fr-Sa 11:00-22:30; Su 12:00-21:00" },
+            { id: "mn12", name: "Panera Bread", cuisine: "Subs/Sandwiches", distanceMi: 2.2, rating: 4.3, emoji: "🥪", openingHours: "Mo-Sa 07:00-21:00; Su 08:00-20:00" },
+            { id: "mn13", name: "Olive Garden", cuisine: "Pasta/Noodles", distanceMi: 2.5, rating: 4.4, emoji: "🍝", openingHours: "Mo-Th 11:00-22:00; Fr-Sa 11:00-23:00; Su 11:00-22:00" },
+            { id: "mn14", name: "Applebee's Grill + Bar", cuisine: "Burgers", distanceMi: 2.6, rating: 4.1, emoji: "🍔", openingHours: "Mo-Su 11:00-00:00" },
+            { id: "mn15", name: "Buffalo Wings & Rings", cuisine: "Casual Dining", distanceMi: 2.4, rating: 4.3, emoji: "🍗", openingHours: "Mo-Th 11:00-23:00; Fr-Sa 11:00-00:00; Su 11:00-22:00" },
+            { id: "mn16", name: "Homesteaders Restaurant", cuisine: "Casual Dining", distanceMi: 1.8, rating: 4.4, emoji: "🍽️", openingHours: "Mo-Su 06:00-21:00" },
+            { id: "mn17", name: "Prairie Sky Bread", cuisine: "Coffee/Bakery", distanceMi: 0.3, rating: 4.8, emoji: "☕", openingHours: "Tu-Fr 07:00-17:00; Sa 08:00-15:00" },
+            { id: "mn18", name: "Schatz Crossroads", cuisine: "Casual Dining", distanceMi: 2.9, rating: 4.5, emoji: "🍽️", openingHours: "24/7" }
+        ];
+
+        const WHEEL_COLORS = ["#007AFF", "#FF5A36", "#34C759", "#AF52DE", "#FF9500", "#5856D6", "#FF2D55", "#5AC8FA"];
+
+        // Check URL for ?room=CODE
+        let urlRoomCode = "";
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const rc = params.get("room");
+            if (rc) urlRoomCode = rc.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+        } catch (e) {}
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        function createDefaultState() {
+            return {
+                mode: urlRoomCode ? "live" : "local", // 'local' | 'live'
+                screen: "setup", // local: 'setup' | 'handoff' | 'vote' | 'results'
+                strictVetoes: true,
+                voters: [
+                    { id: "v1", name: "Alex" },
+                    { id: "v2", name: "Jordan" },
+                    { id: "v3", name: "Sam" }
+                ],
+                restaurants: [
+                    { id: "mn1", name: "The Starving Rooster", cuisine: "Pizza", emoji: "🍕", distanceMi: 0.3, openingHours: "Tu-Sa 11:00-22:00; Su 11:00-20:00" },
+                    { id: "mn7", name: "Baan Rao Thai Restaurant", cuisine: "Thai", emoji: "🍜", distanceMi: 0.5, openingHours: "Tu-Su 11:00-21:00" },
+                    { id: "mn8", name: "Mi Mexico", cuisine: "Mexican", emoji: "🌮", distanceMi: 2.1, openingHours: "Mo-Su 11:00-22:00" }
+                ],
+                votes: {},
+                currentVoterIdx: 0,
+                currentRestIdx: 0,
+
+                // Location Finder & Google Maps API state
+                gmapsApiKey: "",
+                nearbyQuery: "Minot, ND 58701",
+                nearbyRadiusMi: 5,
+                nearbyCuisine: "All",
+                nearbyHoursFilter: "All",
+                checkTimeOffsetHours: 0,
+                nearbyLoading: false,
+                nearbyElapsedSec: 0,
+                nearbySearchToken: 0,
+                nearbyNotice: "Preloaded with 18 real Minot, ND spots — add a Google Maps API key above for live search or pick from the list below.",
+                nearbyNoticeType: "info",
+                nearbyResults: MINOT_SPOTS.map(function (s) { return Object.assign({}, s); }),
+                nearbySelected: {},
+                nearbyCenterLabel: "Minot, ND",
+
+                // Live Group Room state
+                liveView: "entry", // 'entry' | 'lobby' | 'vote' | 'results'
+                liveNameInput: "",
+                liveCodeInput: urlRoomCode || "",
+                liveRoomCode: "",
+                liveRoom: null,
+                liveParticipants: [],
+                liveMyVotes: {},
+                liveVoteIdx: 0,
+                liveBusy: false,
+                liveError: "",
+                cloudReady: !!window.__ccFB,
+
+                // Results & Wheel state
+                wheelWinner: null,
+                wheelRotation: 0,
+                isSpinning: false
+            };
+        }
+
+        let state = createDefaultState();
+        let unsubRoom = null;
+        let unsubParticipants = null;
+
+        try {
+            const saved = localStorage.getItem("craveconsensus_v3");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed.voters) && parsed.voters.length >= 2) state.voters = parsed.voters;
+                if (Array.isArray(parsed.restaurants) && parsed.restaurants.length > 0) state.restaurants = parsed.restaurants;
+                if (typeof parsed.nearbyQuery === "string" && parsed.nearbyQuery.trim()) state.nearbyQuery = parsed.nearbyQuery;
+                if (typeof parsed.liveNameInput === "string") state.liveNameInput = parsed.liveNameInput;
+                if (typeof parsed.gmapsApiKey === "string") state.gmapsApiKey = parsed.gmapsApiKey;
+            }
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem("craveconsensus_v3", JSON.stringify({
+                    voters: state.voters,
+                    restaurants: state.restaurants,
+                    nearbyQuery: state.nearbyQuery,
+                    liveNameInput: state.liveNameInput,
+                    gmapsApiKey: state.gmapsApiKey
+                }));
+            } catch (e) {}
+        }
+
+        window.__ccOnCloudReady = function (ready) {
+            state.cloudReady = !!ready;
+            if (state.mode === "live") render();
+        };
+
+        // ==========================================
+        // 3. UTILITIES & DOM REFS
+        // ==========================================
+        const appEl = document.getElementById("app");
+        const backBtn = document.getElementById("btn-back");
+        const resetBtn = document.getElementById("btn-reset");
+        const subtitleEl = document.getElementById("header-subtitle");
+        const toastEl = document.getElementById("toast");
+        const modeLocalBtn = document.getElementById("mode-local");
+        const modeLiveBtn = document.getElementById("mode-live");
+        let toastTimer = null;
+
+        function showToast(msg) {
+            if (!toastEl) return;
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+        }
+
+        function esc(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function genRoomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let out = "";
+            for (let i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            return out;
+        }
+
+        function guessEmoji(text) {
+            const s = (text || "").toLowerCase();
+            if (s.includes("thai") || s.includes("curry") || s.includes("pho")) return "🍜";
+            if (s.includes("taco") || s.includes("mex") || s.includes("burrito") || s.includes("jalisco")) return "🌮";
+            if (s.includes("pizza") || s.includes("rooster")) return "🍕";
+            if (s.includes("burger") || s.includes("applebee") || s.includes("whiskey") || s.includes("pub")) return "🍔";
+            if (s.includes("sub") || s.includes("sandwich") || s.includes("panera") || s.includes("deli")) return "🥪";
+            if (s.includes("pasta") || s.includes("olive") || s.includes("noodle") || s.includes("ramen")) return "🍝";
+            if (s.includes("sushi") || s.includes("sakura") || s.includes("japan")) return "🍣";
+            if (s.includes("coffee") || s.includes("cafe") || s.includes("bread") || s.includes("bakery")) return "☕";
+            if (s.includes("wing") || s.includes("jamaican") || s.includes("chicken")) return "🍗";
+            if (s.includes("steak") || s.includes("smokehouse") || s.includes("bbq")) return "🥩";
+            return "🍽️";
+        }
+
+        function haversineMiles(lat1, lon1, lat2, lon2) {
+            const R = 3958.8;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function matchesFilter(item, filter) {
+            if (!filter || filter === "All") return true;
+            const text = (item.name + " " + (item.cuisine || "") + " " + (item.amenity || "")).toLowerCase();
+            if (filter === "Thai") return text.includes("thai");
+            if (filter === "Mexican") return text.includes("mex") || text.includes("taco") || text.includes("jalisco") || text.includes("burrito");
+            if (filter === "Burgers") return text.includes("burger") || text.includes("pub") || text.includes("whiskey") || text.includes("applebee") || text.includes("diner");
+            if (filter === "Pizza") return text.includes("pizza") || text.includes("rooster");
+            if (filter === "Subs/Sandwiches") return text.includes("sub") || text.includes("sandwich") || text.includes("panera") || text.includes("deli");
+            if (filter === "Pasta/Noodles") return text.includes("pasta") || text.includes("noodle") || text.includes("olive") || text.includes("sakura") || text.includes("sushi") || text.includes("ramen");
+            if (filter === "Coffee/Bakery") return text.includes("coffee") || text.includes("cafe") || text.includes("bread") || text.includes("bakery");
+            return true;
+        }
+
+        // ==========================================
+        // 3B. DUAL HOURS PARSER (GOOGLE MAPS & OSM)
+        // ==========================================
+        const DAY_MAP = { mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6, su: 0 };
+
+        function parseTimeToMins(tStr) {
+            const m = String(tStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (!m) return null;
+            const hh = parseInt(m[1], 10);
+            const mm = parseInt(m[2], 10);
+            if (hh === 24 && mm === 0) return 1440;
+            if (hh < 0 || hh > 24 || mm < 0 || mm > 59) return null;
+            return hh * 60 + mm;
+        }
+
+        function formatMins12h(totalMins) {
+            const m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+            const hh24 = Math.floor(m / 60);
+            const mm = m % 60;
+            const ampm = hh24 >= 12 ? "PM" : "AM";
+            const hh12 = hh24 % 12 === 0 ? 12 : hh24 % 12;
+            return hh12 + ":" + (mm < 10 ? "0" : "") + mm + " " + ampm;
+        }
+
+        function parseDaySpec(daySpec) {
+            const days = new Set();
+            const parts = String(daySpec || "").toLowerCase().split(",");
+            for (let i = 0; i < parts.length; i++) {
+                const p = parts[i].trim();
+                if (!p) continue;
+                const range = p.split("-");
+                if (range.length === 2) {
+                    const start = DAY_MAP[range[0].trim().slice(0, 2)];
+                    const end = DAY_MAP[range[1].trim().slice(0, 2)];
+                    if (start === undefined || end === undefined) continue;
+                    let d = start;
+                    for (let step = 0; step < 7; step++) {
+                        days.add(d);
+                        if (d === end) break;
+                        d = (d + 1) % 7;
+                    }
+                } else {
+                    const single = DAY_MAP[p.slice(0, 2)];
+                    if (single !== undefined) days.add(single);
+                }
+            }
+            return days;
+        }
+
+        function parseOpeningHoursRules(raw) {
+            const rules = [];
+            if (!raw || typeof raw !== "string") return rules;
+            const clean = raw.trim();
+            if (/^24\s*\/\s*7$/i.test(clean)) return [{ alwaysOpen: true }];
+            const clauses = clean.split(";");
+            for (let i = 0; i < clauses.length; i++) {
+                const clause = clauses[i].trim();
+                if (!clause || /off|closed/i.test(clause)) continue;
+                const match = clause.match(/^([A-Za-z,\-\s]+?)\s+(\d{1,2}:\d{2}.*)$/);
+                let daySet, timePart;
+                if (match) {
+                    daySet = parseDaySpec(match[1]);
+                    timePart = match[2];
+                } else if (/^\d{1,2}:\d{2}/.test(clause)) {
+                    daySet = new Set([0, 1, 2, 3, 4, 5, 6]);
+                    timePart = clause;
+                } else continue;
+                if (daySet.size === 0) continue;
+                const slots = [];
+                const slotParts = timePart.split(",");
+                for (let j = 0; j < slotParts.length; j++) {
+                    const sp = slotParts[j].trim().match(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);
+                    if (!sp) continue;
+                    const sMins = parseTimeToMins(sp[1]);
+                    const eMins = parseTimeToMins(sp[2]);
+                    if (sMins === null || eMins === null) continue;
+                    slots.push({ start: sMins, end: eMins });
+                }
+                if (slots.length > 0) rules.push({ days: daySet, slots: slots });
+            }
+            return rules;
+        }
+
+        function getGooglePeriodsStatus(googleHours, offsetHours) {
+            const periods = googleHours && Array.isArray(googleHours.periods) ? googleHours.periods : [];
+            if (periods.length === 0) return null;
+
+            const checkDate = new Date(Date.now() + offsetHours * 3600000);
+            const curDay = checkDate.getDay();
+            const curWeekMins = curDay * 1440 + checkDate.getHours() * 60 + checkDate.getMinutes();
+
+            // Check 24/7 (single period with open day=0, hour=0, minute=0 and no close)
+            if (periods.length === 1 && periods[0].open && !periods[0].close) {
+                return { state: "open", label: "Open 24/7", badgeClass: "badge-green", isOpen: true, isOpen2Plus: true };
+            }
+
+            let bestCloseAbs = null;
+            let nextOpenDiff = null;
+
+            for (let i = 0; i < periods.length; i++) {
+                const p = periods[i];
+                if (!p.open || typeof p.open.day !== "number") continue;
+                const oMins = p.open.day * 1440 + (p.open.hour || 0) * 60 + (p.open.minute || 0);
+                if (!p.close) continue;
+                let cMins = p.close.day * 1440 + (p.close.hour || 0) * 60 + (p.close.minute || 0);
+                if (cMins <= oMins) cMins += 7 * 1440;
+
+                // Evaluate current week and previous week wrap
+                for (let shift = -7 * 1440; shift <= 0; shift += 7 * 1440) {
+                    const s = oMins + shift;
+                    const e = cMins + shift;
+                    if (curWeekMins >= s && curWeekMins < e) {
+                        bestCloseAbs = bestCloseAbs === null ? e : Math.max(bestCloseAbs, e);
+                    } else if (s > curWeekMins) {
+                        const diff = s - curWeekMins;
+                        if (nextOpenDiff === null || diff < nextOpenDiff) nextOpenDiff = diff;
+                    }
+                }
+            }
+
+            if (bestCloseAbs !== null) {
+                const minsLeft = bestCloseAbs - curWeekMins;
+                const untilStr = formatMins12h(bestCloseAbs % 1440);
+                if (minsLeft >= 120) {
+                    return { state: "open", label: "Open (until " + untilStr + ")", badgeClass: "badge-green", isOpen: true, isOpen2Plus: true };
+                }
+                return { state: "closing", label: "Closing soon (" + untilStr + ")", badgeClass: "badge-orange", isOpen: true, isOpen2Plus: false };
+            }
+
+            const opensLabel = nextOpenDiff !== null ? "Closed · Opens " + formatMins12h((curWeekMins + nextOpenDiff) % 1440) : "Closed";
+            return { state: "closed", label: opensLabel, badgeClass: "badge-red", isOpen: false, isOpen2Plus: false };
+        }
+
+        function getOpenStatus(hoursData, offsetHours) {
+            const offset = typeof offsetHours === "number" ? offsetHours : state.checkTimeOffsetHours;
+
+            // Support Google Maps regularOpeningHours / currentOpeningHours objects
+            if (hoursData && typeof hoursData === "object") {
+                const gStatus = getGooglePeriodsStatus(hoursData, offset);
+                if (gStatus) return gStatus;
+                if (offset === 0 && typeof hoursData.openNow === "boolean") {
+                    return hoursData.openNow
+                        ? { state: "open", label: "Open now", badgeClass: "badge-green", isOpen: true, isOpen2Plus: true }
+                        : { state: "closed", label: "Closed", badgeClass: "badge-red", isOpen: false, isOpen2Plus: false };
+                }
+                return { state: "unknown", label: "Hours unknown", badgeClass: "badge-gray", isOpen: false, isOpen2Plus: false };
+            }
+
+            // Support OSM opening_hours string format
+            if (!hoursData || !String(hoursData).trim()) {
+                return { state: "unknown", label: "Hours unknown", badgeClass: "badge-gray", isOpen: false, isOpen2Plus: false };
+            }
+            const rules = parseOpeningHoursRules(hoursData);
+            if (rules.length === 0) {
+                return { state: "unknown", label: "Hours unknown", badgeClass: "badge-gray", isOpen: false, isOpen2Plus: false };
+            }
+            if (rules[0].alwaysOpen) {
+                return { state: "open", label: "Open 24/7", badgeClass: "badge-green", isOpen: true, isOpen2Plus: true };
+            }
+            const checkDate = new Date(Date.now() + offset * 3600000);
+            const curDay = checkDate.getDay();
+            const prevDay = (curDay + 6) % 7;
+            const curMins = checkDate.getHours() * 60 + checkDate.getMinutes();
+            let bestCloseMins = null, nextOpenMins = null;
+
+            for (let i = 0; i < rules.length; i++) {
+                const rule = rules[i];
+                for (let j = 0; j < rule.slots.length; j++) {
+                    const slot = rule.slots[j];
+                    const isOvernight = slot.end <= slot.start;
+                    if (!isOvernight) {
+                        if (rule.days.has(curDay)) {
+                            if (curMins >= slot.start && curMins < slot.end) {
+                                bestCloseMins = bestCloseMins === null ? slot.end : Math.max(bestCloseMins, slot.end);
+                            } else if (slot.start > curMins) {
+                                if (nextOpenMins === null || slot.start < nextOpenMins) nextOpenMins = slot.start;
+                            }
+                        }
+                    } else {
+                        if (rule.days.has(curDay)) {
+                            if (curMins >= slot.start) {
+                                const endAdj = slot.end + 1440;
+                                bestCloseMins = bestCloseMins === null ? endAdj : Math.max(bestCloseMins, endAdj);
+                            } else if (slot.start > curMins) {
+                                if (nextOpenMins === null || slot.start < nextOpenMins) nextOpenMins = slot.start;
+                            }
+                        }
+                        if (rule.days.has(prevDay) && curMins < slot.end) {
+                            bestCloseMins = bestCloseMins === null ? slot.end : Math.max(bestCloseMins, slot.end);
+                        }
+                    }
+                }
+            }
+
+            if (bestCloseMins !== null) {
+                const minsLeft = bestCloseMins - curMins;
+                const untilStr = formatMins12h(bestCloseMins);
+                if (minsLeft >= 120) {
+                    return { state: "open", label: "Open (until " + untilStr + ")", badgeClass: "badge-green", isOpen: true, isOpen2Plus: true };
+                }
+                return { state: "closing", label: "Closing soon (" + untilStr + ")", badgeClass: "badge-orange", isOpen: true, isOpen2Plus: false };
+            }
+            return {
+                state: "closed",
+                label: nextOpenMins !== null ? "Closed · Opens " + formatMins12h(nextOpenMins) : "Closed",
+                badgeClass: "badge-red",
+                isOpen: false,
+                isOpen2Plus: false
+            };
+        }
+
+        function matchesHoursFilter(item, filter) {
+            if (!filter || filter === "All") return true;
+            const st = getOpenStatus(item.openingHours, state.checkTimeOffsetHours);
+            if (filter === "Open now") return st.isOpen;
+            if (filter === "Open 2+ hrs") return st.isOpen2Plus;
+            return true;
+        }
+
+        function copyText(text, successMsg) {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                navigator.clipboard.writeText(text).then(function () {
+                    showToast(successMsg || "Copied!");
+                }).catch(function () { fallbackCopy(text, successMsg); });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                showToast(successMsg || "Copied!");
+            } catch (e) {
+                showToast("Copy blocked — select text manually.");
+            }
+        }
+
+        // ==========================================
+        // 4. GOOGLE MAPS PLACES API (NEW) + FALLBACK
+        // ==========================================
+        let nearbyTimerId = null;
+
+        function stopNearbyTimer() {
+            if (nearbyTimerId !== null) {
+                clearInterval(nearbyTimerId);
+                nearbyTimerId = null;
+            }
+        }
+
+        function startNearbyTimer() {
+            stopNearbyTimer();
+            state.nearbyElapsedSec = 0;
+            nearbyTimerId = setInterval(function () {
+                if (!state.nearbyLoading) { stopNearbyTimer(); return; }
+                state.nearbyElapsedSec += 1;
+                const el = document.getElementById("nearby-elapsed");
+                if (el) el.textContent = "Searching Google Maps… " + state.nearbyElapsedSec + "s";
+            }, 1000);
+        }
+
+        function fetchWithTimeout(url, options, timeoutMs) {
+            const ms = typeof timeoutMs === "number" ? timeoutMs : 5000;
+            if (typeof AbortController !== "undefined") {
+                const controller = new AbortController();
+                const timer = setTimeout(function () { controller.abort(); }, ms);
+                const opts = Object.assign({}, options || {}, { signal: controller.signal });
+                return fetch(url, opts).finally(function () { clearTimeout(timer); });
+            }
+            return new Promise(function (resolve, reject) {
+                const timer = setTimeout(function () { reject(new Error("Timed out")); }, ms);
+                fetch(url, options || {}).then(
+                    function (res) { clearTimeout(timer); resolve(res); },
+                    function (err) { clearTimeout(timer); reject(err); }
+                );
+            });
+        }
+
+        function activateMinotFallback(label, reason) {
+            stopNearbyTimer();
+            state.nearbySearchToken += 1;
+            state.nearbyLoading = false;
+            state.nearbyCenterLabel = label || "Minot, ND";
+            state.nearbyResults = MINOT_SPOTS
+                .filter(function (s) { return s.distanceMi <= state.nearbyRadiusMi; })
+                .map(function (s) { return Object.assign({}, s); });
+            state.nearbySelected = {};
+            state.nearbyNoticeType = "warn";
+            state.nearbyNotice = reason || "Showing the 18 preloaded Minot, ND restaurants (add a Google Maps API key for live search).";
+            render();
+        }
+
+        function mapGooglePlaces(places, refLat, refLon) {
+            const results = [];
+            for (let i = 0; i < places.length; i++) {
+                const p = places[i];
+                const name = p.displayName && p.displayName.text ? p.displayName.text : "";
+                if (!name) continue;
+                const cuisine = p.primaryTypeDisplayName && p.primaryTypeDisplayName.text ? p.primaryTypeDisplayName.text : "Restaurant";
+                let dist = null;
+                if (typeof refLat === "number" && typeof refLon === "number" && p.location) {
+                    dist = haversineMiles(refLat, refLon, p.location.latitude, p.location.longitude);
+                }
+                results.push({
+                    id: "gm_" + (p.id || i),
+                    name: name,
+                    cuisine: cuisine,
+                    rating: typeof p.rating === "number" ? p.rating : null,
+                    distanceMi: dist,
+                    openingHours: p.currentOpeningHours || p.regularOpeningHours || "",
+                    emoji: guessEmoji(name + " " + cuisine)
+                });
+            }
+            results.sort(function (a, b) {
+                if (typeof a.distanceMi === "number" && typeof b.distanceMi === "number") return a.distanceMi - b.distanceMi;
+                return (b.rating || 0) - (a.rating || 0);
+            });
+            return results;
+        }
+
+        function searchByCityOrZip() {
+            const input = document.getElementById("locInput");
+            const q = (input ? input.value : state.nearbyQuery).trim();
+            state.nearbyQuery = q;
+            saveState();
+
+            if (!q) { showToast("Enter a city or ZIP code first."); return; }
+            if (!state.gmapsApiKey) {
+                activateMinotFallback("Minot, ND", "No Google Maps API key saved — showing the 18 preloaded Minot, ND restaurants.");
+                return;
+            }
+
+            const token = ++state.nearbySearchToken;
+            state.nearbyLoading = true;
+            state.nearbyNotice = "";
+            state.nearbyResults = [];
+            state.nearbySelected = {};
+            startNearbyTimer();
+            render();
+
+            const cuisineTerm = state.nearbyCuisine !== "All" ? state.nearbyCuisine + " " : "";
+            const body = {
+                textQuery: cuisineTerm + "restaurants in " + q,
+                maxResultCount: 20
+            };
+
+            fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Goog-Api-Key": state.gmapsApiKey,
+                    "X-Goog-FieldMask": "places.id,places.displayName,places.primaryTypeDisplayName,places.rating,places.location,places.regularOpeningHours,places.currentOpeningHours"
+                },
+                body: JSON.stringify(body)
+            }, 5000)
+                .then(function (res) { if (!res.ok) throw new Error("Places API error " + res.status); return res.json(); })
+                .then(function (data) {
+                    if (token !== state.nearbySearchToken) return;
+                    stopNearbyTimer();
+                    const places = Array.isArray(data.places) ? data.places : [];
+                    const parsed = mapGooglePlaces(places);
+                    state.nearbyLoading = false;
+                    state.nearbyCenterLabel = q;
+                    state.nearbyResults = parsed;
+                    if (parsed.length === 0) {
+                        activateMinotFallback(q, "Google Maps returned 0 results — showing preloaded Minot, ND spots.");
+                        return;
+                    }
+                    state.nearbyNotice = "Showing live Google Maps results for " + q + ".";
+                    state.nearbyNoticeType = "info";
+                    showToast("Found " + parsed.length + " Google Maps spots!");
+                    render();
+                })
+                .catch(function () {
+                    if (token !== state.nearbySearchToken) return;
+                    activateMinotFallback("Minot, ND", "Google Maps lookup timed out or was blocked — showing preloaded Minot, ND spots.");
+                });
+        }
+
+        function searchByGps() {
+            if (!state.gmapsApiKey) {
+                activateMinotFallback("Minot, ND", "Add a Google Maps API key for live GPS search — showing preloaded Minot, ND spots.");
+                return;
+            }
+            if (!navigator.geolocation) {
+                activateMinotFallback("Minot, ND", "GPS not available — showing preloaded Minot, ND spots.");
+                return;
+            }
+            const token = ++state.nearbySearchToken;
+            state.nearbyLoading = true;
+            state.nearbyNotice = "";
+            state.nearbyResults = [];
+            startNearbyTimer();
+            render();
+
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    if (token !== state.nearbySearchToken) return;
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    const radiusMeters = Math.min(50000, Math.round(state.nearbyRadiusMi * 1609.34));
+
+                    fetchWithTimeout("https://places.googleapis.com/v1/places:searchNearby", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-Goog-Api-Key": state.gmapsApiKey,
+                            "X-Goog-FieldMask": "places.id,places.displayName,places.primaryTypeDisplayName,places.rating,places.location,places.regularOpeningHours,places.currentOpeningHours"
+                        },
+                        body: JSON.stringify({
+                            includedTypes: ["restaurant", "cafe", "bakery"],
+                            maxResultCount: 20,
+                            locationRestriction: {
+                                circle: {
+                                    center: { latitude: lat, longitude: lon },
+                                    radius: radiusMeters
+                                }
+                            }
+                        })
+                    }, 5000)
+                        .then(function (res) { if (!res.ok) throw new Error("Nearby error"); return res.json(); })
+                        .then(function (data) {
+                            if (token !== state.nearbySearchToken) return;
+                            stopNearbyTimer();
+                            const places = Array.isArray(data.places) ? data.places : [];
+                            const parsed = mapGooglePlaces(places, lat, lon);
+                            state.nearbyLoading = false;
+                            state.nearbyCenterLabel = "Your Location";
+                            state.nearbyResults = parsed;
+                            if (parsed.length === 0) {
+                                activateMinotFallback("Your Location", "No live spots found within " + state.nearbyRadiusMi + " mi — showing Minot, ND spots.");
+                                return;
+                            }
+                            showToast("Found " + parsed.length + " nearby spots!");
+                            render();
+                        })
+                        .catch(function () {
+                            if (token !== state.nearbySearchToken) return;
+                            activateMinotFallback("Minot, ND", "Google Maps GPS lookup timed out — showing preloaded Minot, ND spots.");
+                        });
+                },
+                function () {
+                    if (token !== state.nearbySearchToken) return;
+                    activateMinotFallback("Minot, ND", "Location access denied — showing preloaded Minot, ND spots.");
+                },
+                { timeout: 5000 }
+            );
+        }
+
+        // ==========================================
+        // 5. LIVE GROUP ROOM (FIRESTORE HELPERS)
+        // ==========================================
+        function detachRoomListeners() {
+            if (typeof unsubRoom === "function") { try { unsubRoom(); } catch (e) {} unsubRoom = null; }
+            if (typeof unsubParticipants === "function") { try { unsubParticipants(); } catch (e) {} unsubParticipants = null; }
+        }
+
+        function getRoomRef(code) {
+            const fb = window.__ccFB;
+            return fb.doc(fb.db, "artifacts", fb.appId, "public", "data", "rooms", code);
+        }
+
+        function getParticipantsCol(code) {
+            const fb = window.__ccFB;
+            return fb.collection(fb.db, "artifacts", fb.appId, "public", "data", "rooms", code, "participants");
+        }
+
+        function subscribeToRoom(code) {
+            const fb = window.__ccFB;
+            if (!fb) return;
+            detachRoomListeners();
+
+            unsubRoom = fb.onSnapshot(getRoomRef(code), function (snap) {
+                if (!snap.exists()) {
+                    state.liveError = "Room " + code + " no longer exists.";
+                    state.liveRoom = null;
+                    state.liveView = "entry";
+                    render();
+                    return;
+                }
+                const data = snap.data();
+                state.liveRoom = data;
+                if (data.status === "results" && state.liveView !== "results") {
+                    state.liveView = "results";
+                    if (data.wheelWinnerId && Array.isArray(data.restaurants)) {
+                        state.wheelWinner = data.restaurants.find(function (r) { return r.id === data.wheelWinnerId; }) || null;
+                    }
+                }
+                if (data.wheelWinnerId && Array.isArray(data.restaurants)) {
+                    state.wheelWinner = data.restaurants.find(function (r) { return r.id === data.wheelWinnerId; }) || state.wheelWinner;
+                }
+                if (typeof data.wheelRotation === "number" && !state.isSpinning) {
+                    state.wheelRotation = data.wheelRotation;
+                }
+                render();
+            }, function () {
+                state.liveError = "Lost connection to live room.";
+                render();
+            });
+
+            unsubParticipants = fb.onSnapshot(getParticipantsCol(code), function (snap) {
+                const list = [];
+                snap.forEach(function (d) { list.push(Object.assign({ id: d.id }, d.data())); });
+                list.sort(function (a, b) { return (a.joinedAt || 0) - (b.joinedAt || 0); });
+                state.liveParticipants = list;
+
+                const me = list.find(function (p) { return p.id === fb.uid; });
+                if (me && me.votes) state.liveMyVotes = Object.assign({}, me.votes);
+
+                if (state.liveRoom && state.liveRoom.status === "lobby" && state.liveRoom.hostUid === fb.uid) {
+                    if (list.length >= 2 && list.every(function (p) { return !!p.doneVoting; })) {
+                        fb.updateDoc(getRoomRef(code), { status: "results" }).catch(function () {});
+                    }
+                }
+                render();
+            }, function () {});
+        }
+
+        function createLiveRoom() {
+            const fb = window.__ccFB;
+            if (!fb) {
+                state.liveError = "Live room sync is unavailable offline — use Pass-the-Phone mode or open online.";
+                render();
+                return;
+            }
+            const nameInput = document.getElementById("live-name-input");
+            const hostName = ((nameInput ? nameInput.value : state.liveNameInput) || "Host").trim();
+            state.liveNameInput = hostName;
+            saveState();
+
+            if (state.restaurants.length < 2) {
+                showToast("Add at least 2 restaurants in Pass-the-Phone setup first!");
+                return;
+            }
+
+            state.liveBusy = true;
+            state.liveError = "";
+            render();
+
+            const code = genRoomCode();
+            const roomData = {
+                code: code,
+                hostUid: fb.uid,
+                hostName: hostName,
+                strictVetoes: state.strictVetoes,
+                status: "lobby",
+                restaurants: state.restaurants,
+                wheelWinnerId: null,
+                wheelRotation: 0,
+                createdAt: Date.now()
+            };
+
+            fb.setDoc(getRoomRef(code), roomData)
+                .then(function () {
+                    return fb.setDoc(fb.doc(getParticipantsCol(code), fb.uid), {
+                        name: hostName,
+                        isHost: true,
+                        doneVoting: false,
+                        votes: {},
+                        joinedAt: Date.now()
+                    });
+                })
+                .then(function () {
+                    state.liveRoomCode = code;
+                    state.liveRoom = roomData;
+                    state.liveMyVotes = {};
+                    state.liveVoteIdx = 0;
+                    state.liveView = "lobby";
+                    state.liveBusy = false;
+                    subscribeToRoom(code);
+                    showToast("Created room " + code + "!");
+                    render();
+                })
+                .catch(function () {
+                    state.liveBusy = false;
+                    state.liveError = "Could not create room. Check connection and try again.";
+                    render();
+                });
+        }
+
+        function joinLiveRoom() {
+            const fb = window.__ccFB;
+            if (!fb) {
+                state.liveError = "Live room sync is unavailable offline — use Pass-the-Phone mode.";
+                render();
+                return;
+            }
+            const nameInput = document.getElementById("live-name-input");
+            const codeInput = document.getElementById("live-code-input");
+            const guestName = ((nameInput ? nameInput.value : state.liveNameInput) || "").trim();
+            const code = ((codeInput ? codeInput.value : state.liveCodeInput) || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+
+            state.liveNameInput = guestName;
+            state.liveCodeInput = code;
+            saveState();
+
+            if (!guestName) { showToast("Enter your name first."); return; }
+            if (code.length !== 4) { showToast("Enter the 4-character room code."); return; }
+
+            state.liveBusy = true;
+            state.liveError = "";
+            render();
+
+            fb.getDoc(getRoomRef(code))
+                .then(function (snap) {
+                    if (!snap.exists()) {
+                        state.liveBusy = false;
+                        state.liveError = 'Room "' + code + '" not found. Double-check the code.';
+                        render();
+                        return null;
+                    }
+                    const roomData = snap.data();
+                    return fb.setDoc(fb.doc(getParticipantsCol(code), fb.uid), {
+                        name: guestName,
+                        isHost: roomData.hostUid === fb.uid,
+                        doneVoting: false,
+                        votes: {},
+                        joinedAt: Date.now()
+                    }, { merge: true }).then(function () { return roomData; });
+                })
+                .then(function (roomData) {
+                    if (!roomData) return;
+                    state.liveRoomCode = code;
+                    state.liveRoom = roomData;
+                    state.liveVoteIdx = 0;
+                    state.liveView = roomData.status === "results" ? "results" : "lobby";
+                    state.liveBusy = false;
+                    subscribeToRoom(code);
+                    showToast("Joined room " + code + "!");
+                    render();
+                })
+                .catch(function () {
+                    state.liveBusy = false;
+                    state.liveError = "Could not join room. Check connection and try again.";
+                    render();
+                });
+        }
+
+        function addLiveRestaurant(name) {
+            const fb = window.__ccFB;
+            if (!fb || !state.liveRoom || !name.trim()) return;
+            const clean = name.trim();
+            const list = Array.isArray(state.liveRoom.restaurants) ? state.liveRoom.restaurants.slice() : [];
+            if (list.some(function (r) { return r.name.toLowerCase() === clean.toLowerCase(); })) {
+                showToast(clean + " is already on the list!");
+                return;
+            }
+            const match = MINOT_SPOTS.find(function (m) { return m.name.toLowerCase() === clean.toLowerCase(); });
+            list.push(match ? Object.assign({}, match) : {
+                id: "lr_" + Date.now(), name: clean, cuisine: "Suggested", emoji: guessEmoji(clean), openingHours: ""
+            });
+            fb.updateDoc(getRoomRef(state.liveRoomCode), { restaurants: list })
+                .then(function () { showToast("Added " + clean + " to live ballot!"); })
+                .catch(function () { showToast("Could not add spot."); });
+        }
+
+        function syncMyLiveVote(restId, choice, finishIfLast) {
+            const fb = window.__ccFB;
+            if (!fb || !state.liveRoom) return;
+            state.liveMyVotes[restId] = choice;
+            const restaurants = state.liveRoom.restaurants || [];
+            const allRated = restaurants.length > 0 && restaurants.every(function (r) { return !!state.liveMyVotes[r.id]; });
+            const done = !!finishIfLast || allRated;
+
+            fb.setDoc(fb.doc(getParticipantsCol(state.liveRoomCode), fb.uid), {
+                votes: state.liveMyVotes,
+                doneVoting: done
+            }, { merge: true }).catch(function () {});
+
+            if (state.liveVoteIdx + 1 < restaurants.length) {
+                state.liveVoteIdx++;
+                render();
+            } else {
+                showToast("Votes submitted!");
+                state.liveView = state.liveRoom.status === "results" ? "results" : "lobby";
+                render();
+            }
+        }
+
+        // ==========================================
+        // 6. CONSENSUS SCORING (LOCAL & LIVE)
+        // ==========================================
+        function computeResultsFor(restaurants, votersList, votesMap, strict) {
+            const totalVoters = Math.max(1, votersList.length);
+            const scored = restaurants.map(function (r) {
+                let yes = 0, must = 0, veto = 0;
+                const vetoers = [];
+                votersList.forEach(function (v) {
+                    const vVotes = votesMap[v.id] || {};
+                    const choice = vVotes[r.id];
+                    if (choice === "yes") yes++;
+                    else if (choice === "must") must++;
+                    else if (choice === "veto") { veto++; vetoers.push(v.name); }
+                });
+                const eliminated = strict && veto > 0;
+                const score = (must * 3) + (yes * 2) - (strict ? 0 : veto * 2);
+                const maxScore = totalVoters * 3;
+                const pct = Math.max(0, Math.min(100, Math.round((score / maxScore) * 100)));
+                return {
+                    id: r.id, name: r.name, cuisine: r.cuisine || "Restaurant",
+                    emoji: r.emoji || guessEmoji(r.name), distanceMi: r.distanceMi,
+                    openingHours: r.openingHours || "",
+                    yes: yes, must: must, veto: veto, vetoers: vetoers,
+                    eliminated: eliminated, score: score, pct: pct
+                };
+            });
+
+            const surviving = scored.filter(function (s) { return !s.eliminated; }).sort(function (a, b) {
+                if (b.score !== a.score) return b.score - a.score;
+                return b.must - a.must;
+            });
+            const vetoed = scored.filter(function (s) { return s.eliminated; });
+            let topTied = [];
+            if (surviving.length > 1) {
+                const topScore = surviving[0].score;
+                topTied = surviving.filter(function (s) { return s.score === topScore; });
+            }
+            return { surviving: surviving, vetoed: vetoed, topTied: topTied };
+        }
+
+        function computeLocalResults() {
+            return computeResultsFor(state.restaurants, state.voters, state.votes, state.strictVetoes);
+        }
+
+        function computeLiveResults() {
+            const room = state.liveRoom || { restaurants: [], strictVetoes: true };
+            const votesMap = {};
+            state.liveParticipants.forEach(function (p) { votesMap[p.id] = p.votes || {}; });
+            return computeResultsFor(room.restaurants || [], state.liveParticipants, votesMap, !!room.strictVetoes);
+        }
+
+        // ==========================================
+        // 7. SPIN-THE-WHEEL CANVAS
+        // ==========================================
+        function drawWheel(candidates, rotDeg) {
+            const canvas = document.getElementById("tie-wheel");
+            if (!canvas || !canvas.getContext || candidates.length === 0) return;
+            const size = 240;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = size + "px";
+            canvas.style.height = size + "px";
+
+            const ctx = canvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+            const cx = size / 2, cy = size / 2, radius = cx - 4;
+            const slice = (Math.PI * 2) / candidates.length;
+            const rotRad = (rotDeg * Math.PI) / 180;
+
+            ctx.clearRect(0, 0, size, size);
+            candidates.forEach(function (item, idx) {
+                const start = rotRad + idx * slice - Math.PI / 2;
+                const end = start + slice;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#FFFFFF";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + slice / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+                let label = (item.emoji ? item.emoji + " " : "") + item.name;
+                if (label.length > 15) label = label.slice(0, 14) + "…";
+                ctx.fillText(label, radius - 14, 4);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel(isLive) {
+            if (state.isSpinning) return;
+            const res = isLive ? computeLiveResults() : computeLocalResults();
+            const candidates = res.topTied.length > 1 ? res.topTied : res.surviving;
+            if (candidates.length < 2) return;
+
+            state.isSpinning = true;
+            state.wheelWinner = null;
+
+            const startRot = state.wheelRotation;
+            const targetRot = startRot + (5 + Math.floor(Math.random() * 4)) * 360 + Math.floor(Math.random() * 360);
+            const duration = 2600;
+            const startTime = Date.now();
+
+            function step() {
+                const elapsed = Date.now() - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const ease = 1 - Math.pow(1 - t, 3);
+                state.wheelRotation = startRot + (targetRot - startRot) * ease;
+                drawWheel(candidates, state.wheelRotation);
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    const sliceDeg = 360 / candidates.length;
+                    const norm = ((360 - (state.wheelRotation % 360)) + 360) % 360;
+                    const winIdx = Math.floor(norm / sliceDeg) % candidates.length;
+                    state.wheelWinner = candidates[winIdx];
+                    state.isSpinning = false;
+                    showToast("Winner: " + state.wheelWinner.name + "!");
+
+                    if (isLive && window.__ccFB && state.liveRoomCode) {
+                        window.__ccFB.updateDoc(getRoomRef(state.liveRoomCode), {
+                            wheelWinnerId: state.wheelWinner.id,
+                            wheelRotation: state.wheelRotation
+                        }).catch(function () {});
+                    }
+                    render();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // ==========================================
+        // 8. GLOBAL NAV, SEGMENTED CONTROL & MODAL
+        // ==========================================
+        modeLocalBtn.addEventListener("click", function () {
+            if (state.mode === "local") return;
+            state.mode = "local";
+            render();
+        });
+
+        modeLiveBtn.addEventListener("click", function () {
+            if (state.mode === "live") return;
+            state.mode = "live";
+            render();
+        });
+
+        backBtn.addEventListener("click", function () {
+            if (state.mode === "local") {
+                if (state.screen !== "setup") { state.screen = "setup"; render(); }
+            } else {
+                if (state.liveView === "vote" || state.liveView === "results") {
+                    state.liveView = "lobby";
+                    render();
+                } else if (state.liveView === "lobby") {
+                    detachRoomListeners();
+                    state.liveRoom = null;
+                    state.liveRoomCode = "";
+                    state.liveView = "entry";
+                    render();
+                }
+            }
+        });
+
+        resetBtn.addEventListener("click", function () {
+            stopNearbyTimer();
+            detachRoomListeners();
+            const currentMode = state.mode;
+            const currentKey = state.gmapsApiKey;
+            state = createDefaultState();
+            state.mode = currentMode;
+            state.gmapsApiKey = currentKey;
+            saveState();
+            showToast("Reset to Minot, ND defaults");
+            render();
+        });
+
+        const pasteModal = document.getElementById("paste-modal");
+        const pasteArea = document.getElementById("paste-textarea");
+        document.getElementById("paste-cancel").addEventListener("click", function () { pasteModal.classList.remove("open"); });
+        document.getElementById("paste-confirm").addEventListener("click", function () {
+            const lines = (pasteArea.value || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+            let added = 0;
+            lines.forEach(function (line, i) {
+                const exists = state.restaurants.some(function (r) { return r.name.toLowerCase() === line.toLowerCase(); });
+                if (!exists) {
+                    state.restaurants.push({ id: "r_" + Date.now() + "_" + i, name: line, cuisine: "Custom", emoji: guessEmoji(line) });
+                    added++;
+                }
+            });
+            pasteArea.value = "";
+            pasteModal.classList.remove("open");
+            saveState();
+            if (added > 0) showToast("Added " + added + " restaurants");
+            render();
+        });
+
+        // ==========================================
+        // 9. MASTER RENDERER
+        // ==========================================
+        function updateHeader() {
+            modeLocalBtn.classList.toggle("active", state.mode === "local");
+            modeLocalBtn.setAttribute("aria-selected", state.mode === "local" ? "true" : "false");
+            modeLiveBtn.classList.toggle("active", state.mode === "live");
+            modeLiveBtn.setAttribute("aria-selected", state.mode === "live" ? "true" : "false");
+
+            if (state.mode === "local") {
+                if (state.screen === "setup") {
+                    backBtn.classList.add("hidden");
+                    subtitleEl.textContent = "Minot, ND · Pass-the-Phone";
+                } else if (state.screen === "handoff") {
+                    backBtn.classList.remove("hidden");
+                    subtitleEl.textContent = "Privacy Handoff";
+                } else if (state.screen === "vote") {
+                    backBtn.classList.remove("hidden");
+                    const v = state.voters[state.currentVoterIdx];
+                    subtitleEl.textContent = (v ? v.name : "Voter") + "'s Turn";
+                } else {
+                    backBtn.classList.remove("hidden");
+                    subtitleEl.textContent = "Group Results";
+                }
+            } else {
+                if (state.liveView === "entry") {
+                    backBtn.classList.add("hidden");
+                    subtitleEl.textContent = state.cloudReady ? "Live Room · Sync Ready" : "Live Room · Offline/Standalone";
+                } else if (state.liveView === "lobby") {
+                    backBtn.classList.remove("hidden");
+                    subtitleEl.textContent = "Room " + (state.liveRoomCode || "");
+                } else if (state.liveView === "vote") {
+                    backBtn.classList.remove("hidden");
+                    subtitleEl.textContent = "Voting · Room " + state.liveRoomCode;
+                } else {
+                    backBtn.classList.remove("hidden");
+                    subtitleEl.textContent = "Live Results · " + state.liveRoomCode;
+                }
+            }
+        }
+
+        function render() {
+            updateHeader();
+            if (state.mode === "local") {
+                if (state.screen === "setup") renderSetup();
+                else if (state.screen === "handoff") renderHandoff();
+                else if (state.screen === "vote") renderLocalVote();
+                else renderResults(false);
+            } else {
+                if (state.liveView === "entry") renderLiveEntry();
+                else if (state.liveView === "lobby") renderLiveLobby();
+                else if (state.liveView === "vote") renderLiveVote();
+                else renderResults(true);
+            }
+        }
+
+        // ==========================================
+        // 10. PASS-THE-PHONE VIEWS
+        // ==========================================
+        function renderSetup() {
+            const filteredNearby = state.nearbyResults.filter(function (item) {
+                return (typeof item.distanceMi !== "number" || item.distanceMi <= state.nearbyRadiusMi) &&
+                    matchesFilter(item, state.nearbyCuisine) &&
+                    matchesHoursFilter(item, state.nearbyHoursFilter);
+            });
+            const selectedCount = filteredNearby.filter(function (item) { return !!state.nearbySelected[item.id]; }).length;
+
+            let nearbyBody = "";
+            if (state.nearbyLoading) {
+                nearbyBody =
+                    '<div class="notice notice-info" style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                    '<div style="display:flex; align-items:center; gap:8px;">' +
+                    '<div class="spinner"></div>' +
+                    '<span id="nearby-elapsed" style="font-weight:700;">Searching Google Maps… ' + state.nearbyElapsedSec + 's</span>' +
+                    '</div>' +
+                    '<button type="button" id="btn-cancel-search" class="text-btn" style="color:var(--coral); white-space:nowrap;">Cancel / Use Minot</button>' +
+                    '</div>';
+            } else if (state.nearbyResults.length > 0) {
+                if (filteredNearby.length === 0) {
+                    nearbyBody = '<div class="notice notice-info" style="margin-top:8px;">No spots match your current radius/cuisine/hours filter. Tap <strong>All</strong> or widen the radius.</div>';
+                } else {
+                    nearbyBody =
+                        '<div class="row-between" style="font-size:12px; color:var(--subtle); font-weight:600; margin-top:8px;">' +
+                        '<span>' + filteredNearby.length + ' near ' + esc(state.nearbyCenterLabel) + '</span>' +
+                        '<div class="row" style="gap:10px;">' +
+                        '<button type="button" class="text-btn" id="btn-select-all">Select All</button>' +
+                        '<button type="button" class="text-btn" id="btn-pick-5" style="color:var(--purple);">Pick 5 Random</button>' +
+                        '</div></div>' +
+                        '<div class="nearby-list">' +
+                        filteredNearby.map(function (item) {
+                            const checked = state.nearbySelected[item.id] ? "checked" : "";
+                            const status = getOpenStatus(item.openingHours, state.checkTimeOffsetHours);
+                            return (
+                                '<label class="nearby-item">' +
+                                '<input type="checkbox" data-nearby-id="' + esc(item.id) + '" ' + checked + '>' +
+                                '<span class="item-emoji">' + esc(item.emoji) + '</span>' +
+                                '<div class="item-text">' +
+                                '<div class="item-title">' + esc(item.name) + '</div>' +
+                                '<div class="item-meta">' +
+                                '<span>' + esc(item.cuisine) + (item.rating ? ' · ★ ' + item.rating.toFixed(1) : '') + '</span>' +
+                                '<span class="badge ' + status.badgeClass + '">' + esc(status.label) + '</span>' +
+                                '</div></div>' +
+                                (typeof item.distanceMi === "number" ? '<span class="badge badge-blue">' + item.distanceMi.toFixed(1) + ' mi</span>' : '') +
+                                '</label>'
+                            );
+                        }).join("") +
+                        '</div>' +
+                        '<button type="button" id="btn-add-nearby" class="btn btn-green btn-full" style="margin-top:10px;" ' + (selectedCount === 0 ? "disabled" : "") + '>' +
+                        '+ Add ' + selectedCount + ' Selected to Vote</button>';
+                }
+            }
+
+            const noticeHtml = state.nearbyNotice
+                ? '<div class="notice ' + (state.nearbyNoticeType === "warn" ? "notice-warn" : "notice-info") + '" style="margin-top:4px;">' + esc(state.nearbyNotice) + '</div>'
+                : "";
+
+            const canStart = state.voters.length >= 2 && state.restaurants.length >= 2;
+
+            appEl.innerHTML =
+                '<div>' +
+                '<div class="section-label">' +
+                '<span>1. Find Nearby (Google Maps)</span>' +
+                '<span class="badge ' + (state.gmapsApiKey ? "badge-green" : "badge-gray") + '">' + (state.gmapsApiKey ? "API Key Active" : "Minot Preload") + '</span>' +
+                '</div>' +
+                '<div class="card" style="display:flex; flex-direction:column; gap:10px;">' +
+                '<div class="api-key-box">' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase;">Google Maps API Key (Optional for live search)</div>' +
+                '<div class="row">' +
+                '<input id="gmaps-key-input" class="input" type="password" value="' + esc(state.gmapsApiKey) + '" placeholder="AIza... (saved locally)" style="padding:7px 10px; font-size:13px;">' +
+                '<button id="btn-save-key" type="button" class="btn btn-soft" style="padding:7px 12px; font-size:13px; white-space:nowrap;">Save</button>' +
+                '</div></div>' +
+                '<div class="row">' +
+                '<input id="locInput" class="input" type="text" inputmode="search" value="' + esc(state.nearbyQuery) + '" placeholder="City, State or ZIP code (e.g. 58701)" style="flex:1;">' +
+                '<button id="btn-find-nearby" type="button" class="btn btn-primary" ' + (state.nearbyLoading ? "disabled" : "") + '>Search</button>' +
+                '</div>' +
+                '<div class="row" style="gap:8px;">' +
+                '<button id="btn-gps" type="button" class="btn btn-soft" style="flex:1; padding:8px 12px; font-size:13px;">📍 Use My Location</button>' +
+                '<button id="btn-load-sample" type="button" class="btn btn-neutral" style="padding:8px 12px; font-size:13px; white-space:nowrap;">Load Sample</button>' +
+                '</div>' +
+                '<div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; margin-bottom:4px;">Radius</div>' +
+                '<div class="chip-scroll">' +
+                RADII.map(function (r) {
+                    return '<button type="button" class="pill ' + (state.nearbyRadiusMi === r ? "active" : "") + '" data-radius="' + r + '">' + r + ' mi</button>';
+                }).join("") +
+                '</div></div>' +
+                '<div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; margin-bottom:4px;">Cuisine</div>' +
+                '<div class="chip-scroll">' +
+                CUISINE_FILTERS.map(function (c) {
+                    return '<button type="button" class="pill ' + (state.nearbyCuisine === c ? "active-dark" : "") + '" data-cuisine="' + esc(c) + '">' + esc(c) + '</button>';
+                }).join("") +
+                '</div></div>' +
+                '<div class="row-between wrap" style="gap:8px;">' +
+                '<div style="flex:1; min-width:140px;">' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; margin-bottom:4px;">Hours</div>' +
+                '<div class="chip-scroll">' +
+                HOURS_FILTERS.map(function (h) {
+                    return '<button type="button" class="pill ' + (state.nearbyHoursFilter === h ? "active" : "") + '" data-hours-filter="' + esc(h) + '">' + esc(h) + '</button>';
+                }).join("") +
+                '</div></div>' +
+                '<div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; margin-bottom:4px;">Check Time</div>' +
+                '<div class="row" style="gap:6px;">' +
+                CHECK_TIME_OFFSETS.map(function (t) {
+                    return '<button type="button" class="pill ' + (state.checkTimeOffsetHours === t.hours ? "active-dark" : "") + '" data-check-offset="' + t.hours + '">' + esc(t.label) + '</button>';
+                }).join("") +
+                '</div></div></div>' +
+                noticeHtml + nearbyBody +
+                '</div></div>' +
+
+                '<div>' +
+                '<div class="section-label">' +
+                '<span>2. Ballot Options (' + state.restaurants.length + ')</span>' +
+                '<div class="row" style="gap:8px;">' +
+                '<button id="btn-open-paste" type="button" class="text-btn">Paste List</button>' +
+                (state.restaurants.length > 0 ? '<button id="btn-clear-rest" type="button" class="text-btn danger">Clear</button>' : '') +
+                '</div></div>' +
+                '<div class="chip-scroll" style="margin-bottom:8px;">' +
+                QUICK_PRESETS.map(function (p, i) {
+                    return '<button type="button" class="pill pill-preset" data-preset="' + i + '">' + p.emoji + ' + ' + esc(p.name) + '</button>';
+                }).join("") +
+                '</div>' +
+                '<div class="card" style="margin-bottom:8px;">' +
+                '<div class="row">' +
+                '<input id="custom-rest-input" class="input" type="text" placeholder="Add a restaurant name…">' +
+                '<button id="btn-add-custom" type="button" class="btn btn-coral">Add</button>' +
+                '</div></div>' +
+                (state.restaurants.length > 0
+                    ? '<div class="card-flush">' +
+                      state.restaurants.map(function (r) {
+                          const st = getOpenStatus(r.openingHours, state.checkTimeOffsetHours);
+                          return (
+                              '<div class="list-item"><div class="list-item-main">' +
+                              '<span class="item-emoji">' + esc(r.emoji || "🍽️") + '</span>' +
+                              '<div class="item-text"><div class="item-title">' + esc(r.name) + '</div>' +
+                              '<div class="item-meta"><span>' + esc(r.cuisine || "Spot") + (typeof r.distanceMi === "number" ? " • " + r.distanceMi.toFixed(1) + " mi" : "") + '</span>' +
+                              '<span class="badge ' + st.badgeClass + '">' + esc(st.label) + '</span></div></div></div>' +
+                              '<button type="button" class="text-btn danger" data-remove-rest="' + esc(r.id) + '" aria-label="Remove">✕</button></div>'
+                          );
+                      }).join("") + '</div>'
+                    : '<div class="card" style="text-align:center; color:var(--subtle); font-size:13px;">Add at least 2 restaurants above to start voting.</div>') +
+                '</div>' +
+
+                '<div>' +
+                '<div class="section-label"><span>3. Voters (' + state.voters.length + '/8)</span></div>' +
+                '<div class="card" style="display:flex; flex-direction:column; gap:10px;">' +
+                '<div class="row">' +
+                '<input id="new-voter-input" class="input" type="text" placeholder="Add person name…">' +
+                '<button id="btn-add-voter" type="button" class="btn btn-soft">+ Add</button>' +
+                '</div>' +
+                '<div class="row wrap" style="gap:8px;">' +
+                state.voters.map(function (v) {
+                    return '<span class="voter-chip">' + esc(v.name) + '<button type="button" class="voter-remove" data-remove-voter="' + esc(v.id) + '" aria-label="Remove voter">×</button></span>';
+                }).join("") +
+                '</div></div></div>' +
+
+                '<div class="card row-between">' +
+                '<div><div style="font-weight:700; font-size:15px;">Strict Hard Vetoes</div>' +
+                '<div style="font-size:12px; color:var(--muted);">' +
+                (state.strictVetoes ? "Any 1 veto eliminates a restaurant" : "Soft mode: Hard Veto = -2 points") +
+                '</div></div>' +
+                '<button id="btn-toggle-strict" type="button" class="switch ' + (state.strictVetoes ? "on" : "") + '" aria-label="Toggle strict vetoes"><span class="switch-knob"></span></button>' +
+                '</div>' +
+
+                '<div class="sticky-footer">' +
+                '<button id="btn-start-vote" type="button" class="btn btn-primary btn-full" style="padding:14px; font-size:16px;" ' + (canStart ? "" : "disabled") + '>' +
+                'Start Voting (' + state.voters.length + ' • ' + state.restaurants.length + ' spots) →</button></div>';
+
+            bindSetupEvents();
+        }
+
+        function bindSetupEvents() {
+            const keyInput = document.getElementById("gmaps-key-input");
+            const saveKeyBtn = document.getElementById("btn-save-key");
+            if (saveKeyBtn && keyInput) {
+                saveKeyBtn.addEventListener("click", function () {
+                    state.gmapsApiKey = keyInput.value.trim();
+                    saveState();
+                    showToast(state.gmapsApiKey ? "Google Maps API key saved!" : "API key cleared");
+                    render();
+                });
+            }
+
+            const qInput = document.getElementById("locInput");
+            if (qInput) {
+                qInput.addEventListener("input", function () { state.nearbyQuery = qInput.value; });
+                qInput.addEventListener("keydown", function (e) { if (e.key === "Enter") searchByCityOrZip(); });
+            }
+            const findBtn = document.getElementById("btn-find-nearby");
+            if (findBtn) findBtn.addEventListener("click", searchByCityOrZip);
+
+            const loadBtn = document.getElementById("btn-load-sample");
+            if (loadBtn) loadBtn.addEventListener("click", function () {
+                activateMinotFallback("Minot, ND", "Showing the 18 preloaded Minot, ND restaurants filtered by your radius and hours.");
+            });
+
+            const cancelBtn = document.getElementById("btn-cancel-search");
+            if (cancelBtn) cancelBtn.addEventListener("click", function () {
+                activateMinotFallback("Minot, ND", "Live search canceled — showing the 18 preloaded Minot, ND restaurants.");
+            });
+
+            const gpsBtn = document.getElementById("btn-gps");
+            if (gpsBtn) gpsBtn.addEventListener("click", searchByGps);
+
+            appEl.querySelectorAll("[data-radius]").forEach(function (el) {
+                el.addEventListener("click", function () { state.nearbyRadiusMi = Number(el.getAttribute("data-radius")); render(); });
+            });
+            appEl.querySelectorAll("[data-cuisine]").forEach(function (el) {
+                el.addEventListener("click", function () { state.nearbyCuisine = el.getAttribute("data-cuisine"); render(); });
+            });
+            appEl.querySelectorAll("[data-hours-filter]").forEach(function (el) {
+                el.addEventListener("click", function () { state.nearbyHoursFilter = el.getAttribute("data-hours-filter"); render(); });
+            });
+            appEl.querySelectorAll("[data-check-offset]").forEach(function (el) {
+                el.addEventListener("click", function () { state.checkTimeOffsetHours = Number(el.getAttribute("data-check-offset")); render(); });
+            });
+
+            appEl.querySelectorAll("[data-nearby-id]").forEach(function (cb) {
+                cb.addEventListener("change", function () {
+                    state.nearbySelected[cb.getAttribute("data-nearby-id")] = cb.checked;
+                    const addBtn = document.getElementById("btn-add-nearby");
+                    if (addBtn) {
+                        const filtered = state.nearbyResults.filter(function (item) {
+                            return (typeof item.distanceMi !== "number" || item.distanceMi <= state.nearbyRadiusMi) &&
+                                matchesFilter(item, state.nearbyCuisine) && matchesHoursFilter(item, state.nearbyHoursFilter);
+                        });
+                        const count = filtered.filter(function (item) { return !!state.nearbySelected[item.id]; }).length;
+                        addBtn.disabled = count === 0;
+                        addBtn.textContent = "+ Add " + count + " Selected to Vote";
+                    }
+                });
+            });
+
+            const selAllBtn = document.getElementById("btn-select-all");
+            if (selAllBtn) selAllBtn.addEventListener("click", function () {
+                const filtered = state.nearbyResults.filter(function (item) {
+                    return (typeof item.distanceMi !== "number" || item.distanceMi <= state.nearbyRadiusMi) &&
+                        matchesFilter(item, state.nearbyCuisine) && matchesHoursFilter(item, state.nearbyHoursFilter);
+                });
+                const allChecked = filtered.length > 0 && filtered.every(function (i) { return !!state.nearbySelected[i.id]; });
+                filtered.forEach(function (i) { state.nearbySelected[i.id] = !allChecked; });
+                render();
+            });
+
+            const pick5Btn = document.getElementById("btn-pick-5");
+            if (pick5Btn) pick5Btn.addEventListener("click", function () {
+                const filtered = state.nearbyResults.filter(function (item) {
+                    return (typeof item.distanceMi !== "number" || item.distanceMi <= state.nearbyRadiusMi) &&
+                        matchesFilter(item, state.nearbyCuisine) && matchesHoursFilter(item, state.nearbyHoursFilter);
+                });
+                state.nearbySelected = {};
+                filtered.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5).forEach(function (i) {
+                    state.nearbySelected[i.id] = true;
+                });
+                showToast("Picked up to 5 random spots!");
+                render();
+            });
+
+            const addNearbyBtn = document.getElementById("btn-add-nearby");
+            if (addNearbyBtn) addNearbyBtn.addEventListener("click", function () {
+                const filtered = state.nearbyResults.filter(function (item) {
+                    return (typeof item.distanceMi !== "number" || item.distanceMi <= state.nearbyRadiusMi) &&
+                        matchesFilter(item, state.nearbyCuisine) && matchesHoursFilter(item, state.nearbyHoursFilter);
+                });
+                let added = 0;
+                filtered.forEach(function (item) {
+                    if (!state.nearbySelected[item.id]) return;
+                    if (!state.restaurants.some(function (r) { return r.name.toLowerCase() === item.name.toLowerCase(); })) {
+                        state.restaurants.push({
+                            id: "r_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                            name: item.name, cuisine: item.cuisine, emoji: item.emoji,
+                            distanceMi: item.distanceMi, openingHours: item.openingHours || ""
+                        });
+                        added++;
+                    }
+                });
+                state.nearbySelected = {};
+                saveState();
+                showToast(added > 0 ? "Added " + added + " spots to ballot!" : "Already on the ballot.");
+                render();
+            });
+
+            appEl.querySelectorAll("[data-preset]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    const p = QUICK_PRESETS[Number(el.getAttribute("data-preset"))];
+                    if (!p) return;
+                    if (state.restaurants.some(function (r) { return r.name.toLowerCase() === p.name.toLowerCase(); })) {
+                        showToast(p.name + " is already added"); return;
+                    }
+                    const match = MINOT_SPOTS.find(function (m) { return m.name === p.name; });
+                    state.restaurants.push(match ? Object.assign({}, match) : { id: "r_" + Date.now(), name: p.name, cuisine: p.cuisine, emoji: p.emoji });
+                    saveState();
+                    render();
+                });
+            });
+
+            const addCustomBtn = document.getElementById("btn-add-custom");
+            const customInput = document.getElementById("custom-rest-input");
+            function addCustom() {
+                const name = (customInput ? customInput.value : "").trim();
+                if (!name) return;
+                state.restaurants.push({ id: "r_" + Date.now(), name: name, cuisine: "Custom", emoji: guessEmoji(name) });
+                saveState();
+                render();
+            }
+            if (addCustomBtn) addCustomBtn.addEventListener("click", addCustom);
+            if (customInput) customInput.addEventListener("keydown", function (e) { if (e.key === "Enter") addCustom(); });
+
+            const pasteBtn = document.getElementById("btn-open-paste");
+            if (pasteBtn) pasteBtn.addEventListener("click", function () { pasteModal.classList.add("open"); });
+
+            const clearBtn = document.getElementById("btn-clear-rest");
+            if (clearBtn) clearBtn.addEventListener("click", function () { state.restaurants = []; saveState(); render(); });
+
+            appEl.querySelectorAll("[data-remove-rest]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    const id = el.getAttribute("data-remove-rest");
+                    state.restaurants = state.restaurants.filter(function (r) { return r.id !== id; });
+                    saveState();
+                    render();
+                });
+            });
+
+            const addVoterBtn = document.getElementById("btn-add-voter");
+            const voterInput = document.getElementById("new-voter-input");
+            function addVoter() {
+                const name = (voterInput ? voterInput.value : "").trim();
+                if (!name) return;
+                if (state.voters.length >= 8) { showToast("Max 8 voters allowed"); return; }
+                state.voters.push({ id: "v_" + Date.now(), name: name });
+                saveState();
+                render();
+            }
+            if (addVoterBtn) addVoterBtn.addEventListener("click", addVoter);
+            if (voterInput) voterInput.addEventListener("keydown", function (e) { if (e.key === "Enter") addVoter(); });
+
+            appEl.querySelectorAll("[data-remove-voter]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    const id = el.getAttribute("data-remove-voter");
+                    state.voters = state.voters.filter(function (v) { return v.id !== id; });
+                    saveState();
+                    render();
+                });
+            });
+
+            const strictBtn = document.getElementById("btn-toggle-strict");
+            if (strictBtn) strictBtn.addEventListener("click", function () { state.strictVetoes = !state.strictVetoes; render(); });
+
+            const startBtn = document.getElementById("btn-start-vote");
+            if (startBtn) startBtn.addEventListener("click", function () {
+                if (state.voters.length < 2 || state.restaurants.length < 2) return;
+                state.votes = {};
+                state.voters.forEach(function (v) { state.votes[v.id] = {}; });
+                state.currentVoterIdx = 0;
+                state.currentRestIdx = 0;
+                state.wheelWinner = null;
+                state.screen = "handoff";
+                render();
+            });
+        }
+
+        function renderHandoff() {
+            const voter = state.voters[state.currentVoterIdx];
+            if (!voter) { state.screen = "results"; render(); return; }
+            appEl.innerHTML =
+                '<div class="handoff-card">' +
+                '<div class="avatar-circle">' + esc(voter.name.charAt(0).toUpperCase()) + '</div>' +
+                '<div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--subtle);">Voter ' + (state.currentVoterIdx + 1) + ' of ' + state.voters.length + '</div>' +
+                '<h2 style="margin:0; font-size:24px; font-weight:800;">Pass the phone to<br><span style="color:var(--blue);">' + esc(voter.name) + '</span></h2>' +
+                '<div class="notice notice-info" style="width:100%;">No peeking! Rate all <strong>' + state.restaurants.length + '</strong> restaurants privately.</div>' +
+                '<button id="btn-ready-vote" type="button" class="btn btn-primary btn-full" style="padding:15px; font-size:16px;">I\'m ' + esc(voter.name) + ' — Start Voting</button></div>';
+            document.getElementById("btn-ready-vote").addEventListener("click", function () {
+                state.currentRestIdx = 0; state.screen = "vote"; render();
+            });
+        }
+
+        function renderLocalVote() {
+            const voter = state.voters[state.currentVoterIdx];
+            const rest = state.restaurants[state.currentRestIdx];
+            if (!voter || !rest) { state.screen = "results"; render(); return; }
+            const total = state.restaurants.length;
+            const currentVote = state.votes[voter.id] ? state.votes[voter.id][rest.id] : null;
+            const pct = Math.round(((state.currentRestIdx + 1) / total) * 100);
+            const st = getOpenStatus(rest.openingHours, state.checkTimeOffsetHours);
+
+            appEl.innerHTML =
+                '<div style="display:flex; flex-direction:column; gap:14px;">' +
+                '<div class="row-between" style="font-size:12px; font-weight:700; color:var(--subtle);">' +
+                '<span>' + esc(voter.name) + ' • Spot ' + (state.currentRestIdx + 1) + ' of ' + total + '</span>' +
+                '<span>Voter ' + (state.currentVoterIdx + 1) + '/' + state.voters.length + '</span></div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+                '<div class="vote-card">' +
+                '<div class="vote-emoji-box">' + esc(rest.emoji || "🍽️") + '</div>' +
+                '<h2 style="margin:0; font-size:24px; font-weight:800;">' + esc(rest.name) + '</h2>' +
+                '<div class="row" style="justify-content:center; flex-wrap:wrap;">' +
+                '<span class="badge badge-green">' + esc(rest.cuisine || "Restaurant") + '</span>' +
+                (typeof rest.distanceMi === "number" ? '<span class="badge badge-blue">' + rest.distanceMi.toFixed(1) + ' mi away</span>' : '') +
+                '<span class="badge ' + st.badgeClass + '">' + esc(st.label) + '</span></div></div>' +
+                '<div class="vote-grid">' +
+                '<button type="button" class="vote-btn veto ' + (currentVote === "veto" ? "selected" : "") + '" data-choice="veto"><span class="vote-btn-icon">✕</span><span>Hard Veto</span></button>' +
+                '<button type="button" class="vote-btn yes ' + (currentVote === "yes" ? "selected" : "") + '" data-choice="yes"><span class="vote-btn-icon">✓</span><span>Maybe / Yes</span></button>' +
+                '<button type="button" class="vote-btn must ' + (currentVote === "must" ? "selected" : "") + '" data-choice="must"><span class="vote-btn-icon">★</span><span>Must-Have</span></button></div>' +
+                '<div class="row-between" style="margin-top:4px;">' +
+                '<button id="btn-prev-card" type="button" class="btn btn-neutral" ' + (state.currentRestIdx === 0 ? "disabled" : "") + '>← Prev</button>' +
+                '<button id="btn-next-card" type="button" class="btn btn-neutral">' + (state.currentRestIdx + 1 === total ? "Finish Turn →" : "Skip →") + '</button></div></div>';
+
+            appEl.querySelectorAll("[data-choice]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const choice = btn.getAttribute("data-choice");
+                    if (!state.votes[voter.id]) state.votes[voter.id] = {};
+                    state.votes[voter.id][rest.id] = choice;
+                    advanceLocalCard();
+                });
+            });
+            document.getElementById("btn-prev-card").addEventListener("click", function () {
+                if (state.currentRestIdx > 0) { state.currentRestIdx--; render(); }
+            });
+            document.getElementById("btn-next-card").addEventListener("click", advanceLocalCard);
+        }
+
+        function advanceLocalCard() {
+            if (state.currentRestIdx + 1 < state.restaurants.length) {
+                state.currentRestIdx++; render();
+            } else if (state.currentVoterIdx + 1 < state.voters.length) {
+                state.currentVoterIdx++; state.currentRestIdx = 0; state.screen = "handoff"; render();
+            } else {
+                state.wheelWinner = null; state.screen = "results"; render();
+            }
+        }
+
+        // ==========================================
+        // 11. LIVE GROUP ROOM VIEWS
+        // ==========================================
+        function renderLiveEntry() {
+            const errHtml = state.liveError
+                ? '<div class="notice notice-warn">' + esc(state.liveError) + '</div>'
+                : "";
+            const statusHtml = !state.cloudReady
+                ? '<div class="notice notice-info">Live multi-phone sync is unavailable offline/in standalone mode. Switch to <strong>Pass-the-Phone</strong> anytime.</div>'
+                : "";
+
+            appEl.innerHTML =
+                statusHtml + errHtml +
+                '<div class="card" style="display:flex; flex-direction:column; gap:12px;">' +
+                '<h2 style="margin:0; font-size:20px; font-weight:800;">Vote from Separate Phones</h2>' +
+                '<p style="margin:0; font-size:13px; color:var(--muted);">Create a room with your current ballot (' + state.restaurants.length + ' spots) and share the 4-character code with your group.</p>' +
+                '<div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--subtle); text-transform:uppercase; margin-bottom:4px;">Your Name</div>' +
+                '<input id="live-name-input" class="input" type="text" value="' + esc(state.liveNameInput) + '" placeholder="e.g. Alex">' +
+                '</div>' +
+                '<button id="btn-create-room" type="button" class="btn btn-primary btn-full" ' + (state.liveBusy ? "disabled" : "") + '>' +
+                (state.liveBusy ? "Creating…" : "Create Live Room (" + state.restaurants.length + " spots)") + '</button></div>' +
+
+                '<div class="card" style="display:flex; flex-direction:column; gap:12px;">' +
+                '<h3 style="margin:0; font-size:17px; font-weight:800;">Join an Existing Room</h3>' +
+                '<input id="live-code-input" class="input code-input" type="text" maxlength="4" value="' + esc(state.liveCodeInput) + '" placeholder="ABCD">' +
+                '<button id="btn-join-room" type="button" class="btn btn-green btn-full" ' + (state.liveBusy ? "disabled" : "") + '>' +
+                (state.liveBusy ? "Joining…" : "Join Room") + '</button></div>';
+
+            const nameEl = document.getElementById("live-name-input");
+            if (nameEl) nameEl.addEventListener("input", function () { state.liveNameInput = nameEl.value; });
+            const codeEl = document.getElementById("live-code-input");
+            if (codeEl) codeEl.addEventListener("input", function () { state.liveCodeInput = codeEl.value.toUpperCase(); });
+            document.getElementById("btn-create-room").addEventListener("click", createLiveRoom);
+            document.getElementById("btn-join-room").addEventListener("click", joinLiveRoom);
+        }
+
+        function renderLiveLobby() {
+            const room = state.liveRoom;
+            if (!room) { state.liveView = "entry"; render(); return; }
+            const fb = window.__ccFB;
+            const isHost = fb && room.hostUid === fb.uid;
+            const restaurants = room.restaurants || [];
+            const doneCount = state.liveParticipants.filter(function (p) { return !!p.doneVoting; }).length;
+            const shareUrl = window.location.origin + window.location.pathname + "?room=" + state.liveRoomCode;
+
+            appEl.innerHTML =
+                '<div class="room-hero">' +
+                '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; opacity:0.88;">Room Code</div>' +
+                '<div class="room-code-display">' + esc(state.liveRoomCode) + '</div>' +
+                '<div class="row" style="justify-content:center; gap:8px;">' +
+                '<button id="btn-copy-code" type="button" class="btn" style="background:rgba(255,255,255,0.22); color:#FFFFFF; padding:8px 14px; font-size:13px;">Copy Code</button>' +
+                '<button id="btn-copy-link" type="button" class="btn" style="background:#FFFFFF; color:#007AFF; padding:8px 14px; font-size:13px;">Copy Invite Link</button>' +
+                '</div></div>' +
+
+                '<div>' +
+                '<div class="section-label"><span>Participants (' + state.liveParticipants.length + ')</span><span>' + doneCount + '/' + state.liveParticipants.length + ' voted</span></div>' +
+                '<div class="card-flush">' +
+                state.liveParticipants.map(function (p) {
+                    return (
+                        '<div class="list-item"><div class="list-item-main">' +
+                        '<div style="width:32px; height:32px; border-radius:50%; background:rgba(0,122,255,0.14); color:var(--blue); font-weight:800; display:flex; align-items:center; justify-content:center;">' + esc((p.name || "?").charAt(0).toUpperCase()) + '</div>' +
+                        '<div class="item-text"><div class="item-title">' + esc(p.name) + (p.isHost ? ' <span class="badge badge-purple">Host</span>' : '') + '</div></div></div>' +
+                        '<span class="badge ' + (p.doneVoting ? "badge-green" : "badge-orange") + '">' + (p.doneVoting ? "✓ Done" : "Voting…") + '</span></div>'
+                    );
+                }).join("") +
+                '</div></div>' +
+
+                '<div>' +
+                '<div class="section-label"><span>Live Ballot (' + restaurants.length + ' spots)</span></div>' +
+                '<div class="card" style="margin-bottom:8px;">' +
+                '<div class="row">' +
+                '<input id="live-add-spot" class="input" type="text" placeholder="Suggest a restaurant…">' +
+                '<button id="btn-live-add-spot" type="button" class="btn btn-coral">Add</button>' +
+                '</div></div>' +
+                '<div class="card-flush">' +
+                restaurants.map(function (r) {
+                    const st = getOpenStatus(r.openingHours, state.checkTimeOffsetHours);
+                    return (
+                        '<div class="list-item"><div class="list-item-main">' +
+                        '<span class="item-emoji">' + esc(r.emoji || "🍽️") + '</span>' +
+                        '<div class="item-text"><div class="item-title">' + esc(r.name) + '</div>' +
+                        '<div class="item-meta"><span>' + esc(r.cuisine || "Spot") + (typeof r.distanceMi === "number" ? " • " + r.distanceMi.toFixed(1) + " mi" : "") + '</span>' +
+                        '<span class="badge ' + st.badgeClass + '">' + esc(st.label) + '</span></div></div></div></div>'
+                    );
+                }).join("") + '</div></div>' +
+
+                '<div class="sticky-footer">' +
+                '<button id="btn-live-start-vote" type="button" class="btn btn-primary" style="flex:1; padding:13px;">' +
+                (restaurants.length > 0 ? "Vote Now →" : "Add spots first") + '</button>' +
+                ((isHost || room.status === "results")
+                    ? '<button id="btn-live-reveal" type="button" class="btn btn-green" style="padding:13px;">' + (room.status === "results" ? "View Results" : "Reveal Results") + '</button>'
+                    : '') +
+                '</div>';
+
+            document.getElementById("btn-copy-code").addEventListener("click", function () {
+                copyText(state.liveRoomCode, "Room code " + state.liveRoomCode + " copied!");
+            });
+            document.getElementById("btn-copy-link").addEventListener("click", function () {
+                copyText(shareUrl, "Invite link copied for group text!");
+            });
+            const spotInput = document.getElementById("live-add-spot");
+            document.getElementById("btn-live-add-spot").addEventListener("click", function () {
+                if (spotInput && spotInput.value.trim()) { addLiveRestaurant(spotInput.value); spotInput.value = ""; }
+            });
+            if (spotInput) spotInput.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" && spotInput.value.trim()) { addLiveRestaurant(spotInput.value); spotInput.value = ""; }
+            });
+            document.getElementById("btn-live-start-vote").addEventListener("click", function () {
+                if (restaurants.length === 0) return;
+                state.liveVoteIdx = 0;
+                state.liveView = "vote";
+                render();
+            });
+            const revBtn = document.getElementById("btn-live-reveal");
+            if (revBtn) revBtn.addEventListener("click", function () {
+                if (room.status === "results") {
+                    state.liveView = "results"; render();
+                } else if (fb) {
+                    fb.updateDoc(getRoomRef(state.liveRoomCode), { status: "results" }).catch(function () {});
+                }
+            });
+        }
+
+        function renderLiveVote() {
+            const room = state.liveRoom;
+            const restaurants = room ? (room.restaurants || []) : [];
+            const rest = restaurants[state.liveVoteIdx];
+            if (!rest) { state.liveView = "lobby"; render(); return; }
+            const total = restaurants.length;
+            const currentVote = state.liveMyVotes[rest.id] || null;
+            const pct = Math.round(((state.liveVoteIdx + 1) / total) * 100);
+            const st = getOpenStatus(rest.openingHours, state.checkTimeOffsetHours);
+
+            appEl.innerHTML =
+                '<div style="display:flex; flex-direction:column; gap:14px;">' +
+                '<div class="row-between" style="font-size:12px; font-weight:700; color:var(--subtle);">' +
+                '<span>Spot ' + (state.liveVoteIdx + 1) + ' of ' + total + '</span>' +
+                '<span>Room ' + esc(state.liveRoomCode) + '</span></div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+                '<div class="vote-card">' +
+                '<div class="vote-emoji-box">' + esc(rest.emoji || "🍽️") + '</div>' +
+                '<h2 style="margin:0; font-size:24px; font-weight:800;">' + esc(rest.name) + '</h2>' +
+                '<div class="row" style="justify-content:center; flex-wrap:wrap;">' +
+                '<span class="badge badge-green">' + esc(rest.cuisine || "Restaurant") + '</span>' +
+                (typeof rest.distanceMi === "number" ? '<span class="badge badge-blue">' + rest.distanceMi.toFixed(1) + ' mi away</span>' : '') +
+                '<span class="badge ' + st.badgeClass + '">' + esc(st.label) + '</span></div></div>' +
+                '<div class="vote-grid">' +
+                '<button type="button" class="vote-btn veto ' + (currentVote === "veto" ? "selected" : "") + '" data-lchoice="veto"><span class="vote-btn-icon">✕</span><span>Hard Veto</span></button>' +
+                '<button type="button" class="vote-btn yes ' + (currentVote === "yes" ? "selected" : "") + '" data-lchoice="yes"><span class="vote-btn-icon">✓</span><span>Maybe / Yes</span></button>' +
+                '<button type="button" class="vote-btn must ' + (currentVote === "must" ? "selected" : "") + '" data-lchoice="must"><span class="vote-btn-icon">★</span><span>Must-Have</span></button></div>' +
+                '<div class="row-between" style="margin-top:4px;">' +
+                '<button id="btn-lprev" type="button" class="btn btn-neutral" ' + (state.liveVoteIdx === 0 ? "disabled" : "") + '>← Prev</button>' +
+                '<button id="btn-lnext" type="button" class="btn btn-neutral">' + (state.liveVoteIdx + 1 === total ? "Finish →" : "Skip →") + '</button></div></div>';
+
+            appEl.querySelectorAll("[data-lchoice]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    syncMyLiveVote(rest.id, btn.getAttribute("data-lchoice"), state.liveVoteIdx + 1 === total);
+                });
+            });
+            document.getElementById("btn-lprev").addEventListener("click", function () {
+                if (state.liveVoteIdx > 0) { state.liveVoteIdx--; render(); }
+            });
+            document.getElementById("btn-lnext").addEventListener("click", function () {
+                if (state.liveVoteIdx + 1 < total) { state.liveVoteIdx++; render(); }
+                else { syncMyLiveVote(rest.id, currentVote || "yes", true); }
+            });
+        }
+
+        // ==========================================
+        // 12. SHARED RESULTS VIEW (LOCAL & LIVE)
+        // ==========================================
+        function renderResults(isLive) {
+            const res = isLive ? computeLiveResults() : computeLocalResults();
+            const strict = isLive ? !!(state.liveRoom && state.liveRoom.strictVetoes) : state.strictVetoes;
+            const surviving = res.surviving;
+            const vetoed = res.vetoed;
+            const topTied = res.topTied;
+            const hasTie = topTied.length > 1;
+            const winner = state.wheelWinner || (surviving.length > 0 ? surviving[0] : null);
+
+            let bannerHtml = "";
+            if (surviving.length === 0) {
+                bannerHtml =
+                    '<div class="card" style="text-align:center; padding:22px;">' +
+                    '<div style="font-size:44px;">😬</div>' +
+                    '<h2 style="margin:6px 0; font-size:20px; font-weight:800;">Every spot got vetoed!</h2>' +
+                    '<p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Switch to Soft Vetoes to see the highest-rated option anyway.</p>' +
+                    '<button id="btn-switch-soft" type="button" class="btn btn-primary">Use Soft Vetoes</button></div>';
+            } else if (hasTie && !state.wheelWinner) {
+                bannerHtml =
+                    '<div class="card" style="text-align:center; background:linear-gradient(135deg,#FF9500,#FF5A36); color:#FFFFFF; padding:20px;">' +
+                    '<div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; opacity:0.9;">' + topTied.length + '-Way Tie!</div>' +
+                    '<h2 style="margin:6px 0 4px; font-size:22px; font-weight:800;">Spin the Tie-Breaker</h2>' +
+                    '<div style="font-size:13px; opacity:0.95;">' + topTied.map(function (t) { return esc(t.name); }).join(" • ") + '</div></div>';
+            } else if (winner) {
+                const winStatus = getOpenStatus(winner.openingHours, state.checkTimeOffsetHours);
+                bannerHtml =
+                    '<div class="card" style="text-align:center; padding:22px; border:2px solid rgba(52,199,89,0.45);">' +
+                    '<span class="badge badge-green" style="margin-bottom:8px;">👑 ' + (state.wheelWinner ? "Wheel Winner" : "Top Group Pick") + '</span>' +
+                    '<div style="font-size:46px; margin:4px 0;">' + esc(winner.emoji) + '</div>' +
+                    '<h2 style="margin:0 0 6px; font-size:24px; font-weight:800;">' + esc(winner.name) + '</h2>' +
+                    '<div style="font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px;">' +
+                    winner.pct + '% Match Score • ' + esc(winner.cuisine) +
+                    (typeof winner.distanceMi === "number" ? ' • ' + winner.distanceMi.toFixed(1) + ' mi' : '') + '</div>' +
+                    '<span class="badge ' + winStatus.badgeClass + '">' + esc(winStatus.label) + '</span></div>';
+            }
+
+            const wheelHtml = surviving.length >= 2
+                ? '<div class="card" style="text-align:center;">' +
+                  '<div class="row-between" style="margin-bottom:4px;">' +
+                  '<span style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--subtle);">🎲 ' + (hasTie ? "Tie-Breaker Wheel" : "Roulette Wheel") + '</span>' +
+                  '<span style="font-size:12px; color:var(--subtle);">' + (hasTie ? topTied.length + " tied" : surviving.length + " spots") + '</span></div>' +
+                  '<div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="tie-wheel"></canvas>' +
+                  '<button id="btn-spin" type="button" class="wheel-spin-btn">' + (state.isSpinning ? "…" : "SPIN") + '</button></div></div>'
+                : "";
+
+            const leaderboardHtml = surviving.length > 0
+                ? '<div><div class="section-label"><span>Leaderboard</span></div><div class="card-flush">' +
+                  surviving.map(function (item, i) {
+                      const st = getOpenStatus(item.openingHours, state.checkTimeOffsetHours);
+                      return (
+                          '<div class="list-item"><div class="list-item-main">' +
+                          '<span class="badge ' + (i === 0 ? "badge-green" : "badge-blue") + '">#' + (i + 1) + '</span>' +
+                          '<span class="item-emoji">' + esc(item.emoji) + '</span>' +
+                          '<div class="item-text"><div class="item-title">' + esc(item.name) + '</div>' +
+                          '<div class="item-meta"><span>★ ' + item.must + ' &nbsp; ✓ ' + item.yes + (strict ? '' : ' &nbsp; ✕ ' + item.veto) + '</span>' +
+                          (typeof item.distanceMi === "number" ? '<span>· ' + item.distanceMi.toFixed(1) + ' mi</span>' : '') +
+                          '<span class="badge ' + st.badgeClass + '">' + esc(st.label) + '</span></div></div></div>' +
+                          '<div style="text-align:right; font-weight:800; font-size:15px;">' + item.pct + '%</div></div>'
+                      );
+                  }).join("") + '</div></div>'
+                : "";
+
+            const vetoedHtml = vetoed.length > 0
+                ? '<div><div class="section-label"><span>Vetoed (' + vetoed.length + ')</span>' +
+                  '<button id="btn-switch-soft-inline" type="button" class="text-btn">Allow Soft Vetoes</button></div>' +
+                  '<div class="card-flush" style="opacity:0.78;">' +
+                  vetoed.map(function (v) {
+                      return '<div class="list-item"><div class="list-item-main"><span class="item-emoji">' + esc(v.emoji) + '</span>' +
+                          '<div class="item-text"><div class="item-title" style="text-decoration:line-through;">' + esc(v.name) + '</div>' +
+                          '<div class="item-meta">Vetoed by ' + esc(v.vetoers.join(", ")) + '</div></div></div>' +
+                          '<span class="badge badge-red">Veto</span></div>';
+                  }).join("") + '</div></div>'
+                : "";
+
+            appEl.innerHTML =
+                bannerHtml + wheelHtml + leaderboardHtml + vetoedHtml +
+                '<div class="row" style="gap:10px;">' +
+                '<button id="btn-vote-again" type="button" class="btn btn-neutral" style="flex:1;">' + (isLive ? "Back to Lobby" : "Vote Again") + '</button>' +
+                (!isLive ? '<button id="btn-start-over" type="button" class="btn btn-soft" style="flex:1;">Edit List</button>' : '') +
+                '</div>' +
+                '<div class="sticky-footer">' +
+                '<button id="btn-copy-result" type="button" class="btn btn-primary btn-full" style="padding:14px; font-size:16px;">Copy Group Result</button></div>';
+
+            if (surviving.length >= 2) {
+                drawWheel(hasTie ? topTied : surviving, state.wheelRotation);
+                const spinBtn = document.getElementById("btn-spin");
+                if (spinBtn) spinBtn.addEventListener("click", function () { spinWheel(isLive); });
+            }
+
+            function switchToSoft() {
+                state.wheelWinner = null;
+                if (isLive && window.__ccFB && state.liveRoomCode) {
+                    window.__ccFB.updateDoc(getRoomRef(state.liveRoomCode), { strictVetoes: false, wheelWinnerId: null }).catch(function () {});
+                } else {
+                    state.strictVetoes = false;
+                    render();
+                }
+            }
+            const s1 = document.getElementById("btn-switch-soft");
+            const s2 = document.getElementById("btn-switch-soft-inline");
+            if (s1) s1.addEventListener("click", switchToSoft);
+            if (s2) s2.addEventListener("click", switchToSoft);
+
+            document.getElementById("btn-vote-again").addEventListener("click", function () {
+                if (isLive) { state.liveView = "lobby"; render(); }
+                else {
+                    state.votes = {};
+                    state.voters.forEach(function (v) { state.votes[v.id] = {}; });
+                    state.currentVoterIdx = 0; state.currentRestIdx = 0;
+                    state.wheelWinner = null; state.screen = "handoff"; render();
+                }
+            });
+            const editBtn = document.getElementById("btn-start-over");
+            if (editBtn) editBtn.addEventListener("click", function () { state.screen = "setup"; render(); });
+
+            document.getElementById("btn-copy-result").addEventListener("click", function () {
+                let text = "🍽️ CraveConsensus Group Result" + (isLive && state.liveRoomCode ? " (Room " + state.liveRoomCode + ")" : " (Minot, ND)") + "\n";
+                if (winner) {
+                    const wst = getOpenStatus(winner.openingHours, state.checkTimeOffsetHours);
+                    text += "👑 Winner: " + winner.emoji + " " + winner.name + " (" + winner.pct + "% match · " + wst.label + (typeof winner.distanceMi === "number" ? " · " + winner.distanceMi.toFixed(1) + " mi" : "") + ")\n";
+                }
+                if (surviving.length > 1) {
+                    text += "\nStandings:\n";
+                    surviving.slice(0, 5).forEach(function (s, idx) {
+                        const sst = getOpenStatus(s.openingHours, state.checkTimeOffsetHours);
+                        text += (idx + 1) + ". " + s.name + " — " + s.pct + "% (" + sst.label + ")\n";
+                    });
+                }
+                if (vetoed.length > 0) text += "\nVetoed: " + vetoed.map(function (v) { return v.name; }).join(", ");
+                copyText(text, "Result copied for group text!");
+            });
+        }
+
+        render();
+    });
+    </script>
+</body>
+</html>
